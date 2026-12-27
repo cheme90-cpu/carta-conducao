@@ -1,0 +1,2531 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Entrenador IMT Portugal — Caza-Trampas (Cat. B + Mota)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0f4c81;
+      --primary-hover: #0a365c;
+      --primary-soft: #e0f2fe;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --bad: #b91c1c;
+      --bad-soft: #fee2e2;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0b3960 0%, #165d96 100%);
+      color: #fff;
+      padding: 18px 20px 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+
+    .header-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: -0.01em;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.88rem;
+      opacity: 0.88;
+    }
+
+    .stats-pill {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .stat-badge {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    nav.tabs {
+      max-width: 1060px;
+      margin: 14px auto 0;
+      padding: 0 16px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 2px 8px rgba(15, 76, 129, 0.25);
+    }
+
+    main {
+      max-width: 1060px;
+      margin: 14px auto 40px;
+      padding: 0 16px;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #7dd3fc;
+    }
+
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .quiz-grid { grid-template-columns: 1fr; }
+    }
+
+    .scene-box {
+      background: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+    }
+    .scene-box svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .scene-caption {
+      padding: 8px 12px;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .q-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .tag-cat {
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+    .tag-trap {
+      background: var(--warn-soft);
+      color: var(--warn);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+
+    .q-text {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin: 8px 0 12px;
+      color: #0f172a;
+    }
+
+    .vocab-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--warn-soft);
+      color: var(--warn);
+      border: 1px solid #fcd34d;
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+    .vocab-box {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+    }
+    .vocab-box.open { display: block; }
+    .vocab-box ul { margin: 4px 0 0; padding-left: 18px; }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .opt-btn {
+      text-align: left;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 0.95rem;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      transition: all 0.14s ease;
+    }
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #f0f9ff;
+    }
+    .opt-btn:disabled { cursor: default; }
+    .opt-letter {
+      min-width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: #e2e8f0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+    .opt-btn.correct {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+    }
+    .opt-btn.correct .opt-letter {
+      background: var(--ok);
+      color: #fff;
+    }
+    .opt-btn.wrong {
+      background: var(--bad-soft);
+      border-color: var(--bad);
+    }
+    .opt-btn.wrong .opt-letter {
+      background: var(--bad);
+      color: #fff;
+    }
+
+    .feedback {
+      display: none;
+      margin-top: 14px;
+      border-radius: 11px;
+      padding: 14px;
+      font-size: 0.92rem;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--ok-soft); border: 1px solid #86efac; }
+    .feedback.bad { background: var(--bad-soft); border: 1px solid #fca5a5; }
+    .feedback h4 { margin: 0 0 6px; font-size: 1rem; }
+    .feedback p { margin: 6px 0; }
+    .trap-highlight {
+      background: rgba(255,255,255,0.72);
+      border-left: 4px solid var(--warn);
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-top: 8px;
+    }
+
+    .nav-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 9px 16px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* Flashcards */
+    .search-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.94rem;
+    }
+    .flash-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .flash-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 178px;
+    }
+    .flash-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .flash-card.mastered { border-color: #86efac; background: #f0fdf4; }
+    .flash-pt {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+    .flash-example {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-style: italic;
+      margin-bottom: 8px;
+    }
+    .flash-back {
+      display: none;
+      border-top: 1px dashed var(--border);
+      padding-top: 8px;
+      margin-top: 6px;
+      font-size: 0.88rem;
+    }
+    .flash-card.flipped .flash-back { display: block; }
+    .flash-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .master-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .flash-card.mastered .master-btn {
+      background: var(--ok);
+      color: #fff;
+      border-color: var(--ok);
+    }
+
+    /* Tables & Checklist */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 0.9rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 10px;
+      text-align: left;
+    }
+    th { background: var(--surface-2); font-weight: 700; }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .step-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 10px;
+    }
+    .step-list li {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+    }
+
+    .summary-box {
+      text-align: center;
+      padding: 26px 18px;
+    }
+    .score-big {
+      font-size: 2.3rem;
+      font-weight: 800;
+      margin: 8px 0;
+    }
+    .q-map {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .q-dot {
+      width: 30px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .q-dot.current { border: 2px solid var(--primary); color: var(--primary); }
+    .q-dot.ok { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+    .q-dot.bad { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+    .pt-term {
+      background: #e0f2fe;
+      color: #0b3960;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>🇵🇹 Entrenador IMT — Caza-Trampas (Cat. B + Mota)</h1>
+        <p>Simulaciones visuales y lenguaje real del Código da Estrada explicados para hispanohablantes</p>
+      </div>
+      <div class="stats-pill">
+        <span class="stat-badge" id="stat-timer" style="display:none;">⏱️ 30:00</span>
+        <span class="stat-badge" id="stat-score">Aciertos: 0 / 0</span>
+        <span class="stat-badge" id="stat-runs">Tests: 0</span>
+        <span class="stat-badge" id="stat-mastered">Términos dominados: 0</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="quiz">1. Simulador Visual "Caza-Trampas" (36)</button>
+    <button class="tab-btn" data-tab="vocab">2. Diccionario & Flashcards PT ↔ ES (36)</button>
+    <button class="tab-btn" data-tab="rules">3. Tablas de Oro & Método "Ojo de Halcón"</button>
+    <button class="tab-btn" data-tab="history" id="tab-history-btn">4. Historial & Mis Errores (0)</button>
+  </nav>
+
+  <main>
+    <div id="js-warning" class="card" style="background:#fef3c7; border-color:#f59e0b; color:#92400e;">
+      <strong>⚠️ JavaScript desactivado en este visor:</strong> Si ves este aviso y los botones no responden, estás abriendo el archivo en una vista previa sin JavaScript. Haz doble clic en <code>index.html</code> desde tu carpeta <strong>Carta Conducao</strong> para abrirlo en Chrome o Edge.
+    </div>
+    <!-- TAB 1: SIMULADOR VISUAL -->
+    <section id="tab-quiz" class="panel active">
+      <div class="card">
+        <div class="toolbar">
+          <div class="chips" id="cat-filters"></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="chip" id="sim30-btn" title="Genera un examen aleatorio de 30 preguntas estilo IMT / Bom Condutor">🎯 Simulado 30 (IMT)</button>
+            <button class="chip" id="shuffle-btn" title="Mezcla las preguntas en orden aleatorio">🔀 Mezclar orden</button>
+            <button class="chip" id="mode-toggle" title="Oculta pistas y activa cronómetro de 30 min estilo IMT real">Modo Examen Real (30 min): OFF</button>
+            <button class="btn btn-secondary" id="reset-quiz-btn">Reiniciar tanda</button>
+          </div>
+        </div>
+
+        <div id="quiz-body"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: VOCABULARIO -->
+    <section id="tab-vocab" class="panel">
+      <div class="card">
+        <h2 style="margin:0 0 6px; font-size:1.15rem;">Glosario de Trampas Lingüísticas (Portugués IMT ↔ Español)</h2>
+        <p style="margin:0 0 12px; color:var(--muted); font-size:0.9rem;">
+          Haz clic en cualquier tarjeta para ver la traducción exacta y la trampa habitual en el examen. Marca <strong>"Dominado"</strong> cuando ya no te haga dudar.
+        </p>
+        <div class="search-row">
+          <input type="text" id="vocab-search" class="search-input" placeholder="Buscar término en portugués o español (ej: berma, faixa, médios, recém...)" />
+          <div class="chips" id="vocab-filters"></div>
+        </div>
+        <div class="flash-grid" id="flash-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TABLAS DE ORO -->
+    <section id="tab-rules" class="panel">
+      <div class="card">
+        <h2 style="margin:0 0 10px; font-size:1.15rem;">🦅 Método "Ojo de Halcón": 6 cosas que mirar ANTES de leer las respuestas</h2>
+        <p style="margin:0 0 12px; color:var(--muted); font-size:0.92rem;">
+          En las preguntas con imagen del IMT, el 80% de la respuesta está escondida en un detalle visual + una palabra clave de la pregunta. Sigue siempre este orden:
+        </p>
+        <ul class="step-list">
+          <li><strong>1. ¿Dónde estoy?</strong> Busca sinais de <span class="pt-term">localidade / meio urbano</span> (N1a), <span class="pt-term">autoestrada</span> (H24), <span class="pt-term">via reservada a automóveis e motociclos</span> (H25) ou <span class="pt-term">zona de coexistência</span> (H46). Eso cambia os limites de <span class="pt-term">velocidade</span>, uso de <span class="pt-term">luzes</span> e distância de <span class="pt-term">paragem</span> (5 m vs 50 m).</li>
+          <li><strong>2. ¿Qué sinais verticais mandan?</strong> Mira si hay <span class="pt-term">STOP</span> (B2), <span class="pt-term">cedência de passagem</span> (B1), <span class="pt-term">proibição de ultrapassar</span> (C14a), <span class="pt-term">trânsito interdito</span> (C1/C2/C3a), <span class="pt-term">estacionamento proibido</span> (C15, 1 barra) ou <span class="pt-term">paragem e estacionamento proibidos</span> (C16, X).</li>
+          <li><strong>3. Mira el suelo (<span class="pt-term">marcas rodoviárias</span>):</strong> En una <span class="pt-term">linha mista</span>, ¿qué línea está de tu lado? Si es la <span class="pt-term">linha contínua</span>, es <span class="pt-term">interdito</span> pisar o <span class="pt-term">transpor</span>. ¿Hay <span class="pt-term">passadeira</span>? <span class="pt-term">Proibido parar e estacionar</span> encima y a menos de 5 m antes.</li>
+          <li><strong>4. Mira los detalles de los veículos:</strong> ¿Alguien lleva encendido el <span class="pt-term">pisca</span> hacia la izquierda? ¿Sale de un <span class="pt-term">caminho particular / parque de estacionamento</span>? ¿Es un <span class="pt-term">elétrico</span> (veículo sobre carris), <span class="pt-term">velocípede</span> (bici) o veículo de <span class="pt-term">tração animal</span>?</li>
+          <li><strong>5. Lee el verbo exacto:</strong> ¿Pregunta qué <span class="pt-term">devo</span> (obligación) vs qué <span class="pt-term">posso</span> (permitido), si es <span class="pt-term">paragem</span> o <span class="pt-term">estacionamento</span>, o quién hace <span class="pt-term">marcha atrás</span> vs quién <span class="pt-term">cede a passagem</span>?</li>
+          <li><strong>6. Desconfía de los absolutos:</strong> Palabras como <span class="pt-term">sempre</span>, <span class="pt-term">nunca</span>, <span class="pt-term">em qualquer caso</span> o <span class="pt-term">apenas</span> suelen volver falsa la opción cuando existen excepciones legais.</li>
+        </ul>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h3 style="margin:0 0 8px;">⚡ Limites de Velocidade (Art. 27.º)</h3>
+          <p style="margin:0 0 8px; font-size:0.85rem; color:var(--muted);">*<span class="pt-term">Recém-encartado</span>: mesmos limites de velocidade, sem dístico de 90 km/h.</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Tipo de <span class="pt-term">via pública</span></th>
+                <th><span class="pt-term">Ligeiro sem reboque</span> e <span class="pt-term">Motociclo</span> (&gt;50cc)</th>
+                <th>Com <span class="pt-term">reboque</span></th>
+                <th><span class="pt-term">Ciclomotor</span> (≤50cc)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="pt-term">Zona de coexistência</span> (H46)</td><td><strong>20 km/h</strong></td><td>20 km/h</td><td>20 km/h</td></tr>
+              <tr><td><span class="pt-term">Dentro das localidades</span> (meio urbano)</td><td><strong>50 km/h</strong></td><td>50 km/h</td><td>40 km/h</td></tr>
+              <tr><td>Restantes vias (<span class="pt-term">fora das localidades</span>)</td><td><strong>90 km/h</strong></td><td>70 km/h</td><td>45 km/h</td></tr>
+              <tr><td><span class="pt-term">Via reservada</span> (H25)</td><td><strong>100 km/h</strong></td><td>80 km/h</td><td><span class="pt-term">Interdito</span></td></tr>
+              <tr><td><span class="pt-term">Autoestrada</span> (H24) — mín. 50 km/h</td><td><strong>120 km/h</strong></td><td>100 km/h</td><td><span class="pt-term">Interdito</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 8px;">📏 Proibições de <span class="pt-term">Paragem e Estacionamento</span> (Art. 49.º)</h3>
+          <table>
+            <thead>
+              <tr><th>Local</th><th>Distância proibida (<span class="pt-term">parar e estacionar</span>)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="pt-term">Passadeira</span> (peões / velocípedes)</td><td>Em cima e <strong>&lt; 5 m ANTES</strong></td></tr>
+              <tr><td><span class="pt-term">Cruzamentos, entroncamentos e rotundas</span> (dentro localidade)</td><td><strong>&lt; 5 m</strong> (antes e depois)</td></tr>
+              <tr><td><span class="pt-term">Cruzamentos, rotundas, curvas/lombas</span> sem visibilidade (fora localidade)</td><td><strong>&lt; 50 m</strong></td></tr>
+              <tr><td><span class="pt-term">Paragem de autocarro</span> (transporte coletivo)</td><td><strong>25 m atrás</strong> e <strong>5 m à frente</strong> (6 m atrás se carris)</td></tr>
+              <tr><td><span class="pt-term">Sinais verticais ou semáforos</span></td><td><strong>&lt; 20 m antes</strong> (se a altura os encobrir)</td></tr>
+              <tr><td><span class="pt-term">Linha longitudinal contínua</span></td><td>Se ficar <strong>&lt; 3 m</strong> entre o veículo e a linha</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h3 style="margin:0 0 8px;">🔄 <span class="pt-term">Rotundas</span> (Art. 14.º-A)</h3>
+          <ul style="margin:0; padding-left:18px; font-size:0.9rem;">
+            <li><strong>Entrada:</strong> Quien entra <span class="pt-term">cede a passagem</span> a todos os veículos que já nela circulam.</li>
+            <li><strong>1.ª saída:</strong> Ocupa obrigatoriamente a <span class="pt-term">via de trânsito da direita</span> desde a entrada.</li>
+            <li><strong>2.ª, 3.ª ou mais saídas:</strong> Usa a <span class="pt-term">via de trânsito</span> mais conveniente (interior) e passa para a direita <strong>após ultrapassar a saída imediatamente anterior</strong>.</li>
+            <li><strong>Exceção:</strong> <span class="pt-term">Pesados, velocípedes e tração animal</span> podem usar a via da direita, mas devem facultar a saída aos restantes.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 8px;">🍺 Álcool, <span class="pt-term">Regime Probatório</span> e Motociclos</h3>
+          <ul style="margin:0; padding-left:18px; font-size:0.9rem;">
+            <li><strong>Álcool geral:</strong> <span class="pt-term">Contraordenação</span> ≥ <strong>0,5 g/l</strong> (grave 0,5–0,8; muito grave 0,8–1,2; crime ≥ 1,2 g/l).</li>
+            <li><strong><span class="pt-term">Recém-encartado</span> (3 anos):</strong> <span class="pt-term">Contraordenação</span> ≥ <strong>0,2 g/l</strong> (muito grave ≥ 0,5 g/l).</li>
+            <li><strong><span class="pt-term">Cassação</span> da carta:</strong> Nos primeiros 3 anos, <strong>1 muito grave</strong> ou <strong>2 graves</strong> anulam a carta.</li>
+            <li><strong><span class="pt-term">Motociclos</span>:</strong> <span class="pt-term">Interdito</span> circular entre filas; passageiro mínimo <strong>7 anos</strong> (salvo <span class="pt-term">caixa rígida</span>); <span class="pt-term">luzes de cruzamento (médios)</span> obrigatórias de dia.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: HISTORIAL Y ERRORES -->
+    <section id="tab-history" class="panel">
+      <div class="card">
+        <div class="toolbar">
+          <div>
+            <h2 style="margin:0 0 4px; font-size:1.15rem;">📊 Tu Progreso, Historial de Tests y Registro de Errores</h2>
+            <p style="margin:0; color:var(--muted); font-size:0.88rem;">Se guarda automáticamente en este navegador: hasta qué pregunta llegaste, cuántas veces hiciste el test y tus fallos acumulados.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary" id="practice-mistakes-btn">🔁 Practicar mis errores (0)</button>
+            <button class="btn btn-secondary" id="clear-mistakes-btn">Limpiar errores</button>
+            <button class="btn btn-secondary" id="clear-history-btn">Limpiar historial</button>
+          </div>
+        </div>
+
+        <div id="history-kpis" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; margin-bottom:16px;"></div>
+
+        <h3 style="margin:12px 0 8px;">❌ Registro de Errores Cometidos (ordenados por frecuencia)</h3>
+        <div id="mistakes-list"></div>
+
+        <h3 style="margin:20px 0 8px;">🗓️ Historial de Tests Realizados</h3>
+        <div id="history-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // SVG HELPER RENDERERS (clean, unmistakable Portuguese traffic scenarios)
+    // =========================================================================
+    function svgWrap(inner, bg = "#78909c") {
+      return `<svg viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg">
+        <rect width="520" height="310" fill="${bg}"/>
+        ${inner}
+      </svg>`;
+    }
+
+    function drawCar(x, y, angle = 0, color = "#2563eb", label = "", blinkLeft = false, blinkRight = false, headlights = false) {
+      const blink = (bx, by) => `<circle cx="${bx}" cy="${by}" r="4.5" fill="#f97316" stroke="#fff" stroke-width="1"/>`;
+      return `
+        <g transform="translate(${x},${y}) rotate(${angle})">
+          ${headlights ? `<polygon points="-11,-24 -28,-88 28,-88 11,-24" fill="rgba(254,240,138,0.42)"/>` : ""}
+          <rect x="-15" y="-26" width="30" height="52" rx="7" fill="${color}" stroke="#0f172a" stroke-width="2"/>
+          <rect x="-11" y="-14" width="22" height="13" rx="3" fill="#bae6fd"/>
+          <rect x="-10" y="6" width="20" height="10" rx="2" fill="#93c5fd"/>
+          <circle cx="-10" cy="-24" r="2.6" fill="#fef08a"/>
+          <circle cx="10" cy="-24" r="2.6" fill="#fef08a"/>
+          <circle cx="-10" cy="24" r="2.5" fill="#ef4444"/>
+          <circle cx="10" cy="24" r="2.5" fill="#ef4444"/>
+          ${blinkLeft ? blink(-15, -20) + blink(-15, 20) : ""}
+          ${blinkRight ? blink(15, -20) + blink(15, 20) : ""}
+          ${label ? `<text x="0" y="3" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">${label}</text>` : ""}
+        </g>`;
+    }
+
+    function drawHeavy(x, y, angle = 0, color = "#475569", label = "BUS") {
+      return `
+        <g transform="translate(${x},${y}) rotate(${angle})">
+          <rect x="-19" y="-40" width="38" height="80" rx="6" fill="${color}" stroke="#0f172a" stroke-width="2"/>
+          <rect x="-15" y="-33" width="30" height="14" rx="2" fill="#cbd5e1"/>
+          <text x="0" y="8" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">${label}</text>
+        </g>`;
+    }
+
+    function drawMoto(x, y, angle = 0, color = "#dc2626") {
+      return `
+        <g transform="translate(${x},${y}) rotate(${angle})">
+          <rect x="-6" y="-18" width="12" height="36" rx="5" fill="${color}" stroke="#0f172a" stroke-width="1.8"/>
+          <rect x="-10" y="-10" width="20" height="4" rx="2" fill="#1e293b"/>
+          <circle cx="0" cy="-1" r="6" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5"/>
+        </g>`;
+    }
+
+    function drawBike(x, y, angle = 0) {
+      return `
+        <g transform="translate(${x},${y}) rotate(${angle})">
+          <line x1="0" y1="-16" x2="0" y2="16" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/>
+          <line x1="-10" y1="-7" x2="10" y2="-7" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="0" cy="0" r="6" fill="#facc15" stroke="#0f172a" stroke-width="1.5"/>
+        </g>`;
+    }
+
+    function drawTram(x, y, angle = 0) {
+      return `
+        <g transform="translate(${x},${y}) rotate(${angle})">
+          <rect x="-17" y="-44" width="34" height="88" rx="6" fill="#eab308" stroke="#0f172a" stroke-width="2"/>
+          <rect x="-13" y="-36" width="26" height="14" rx="2" fill="#fef9c3"/>
+          <line x1="0" y1="-20" x2="0" y2="20" stroke="#713f12" stroke-width="2"/>
+          <text x="0" y="6" text-anchor="middle" font-size="9" font-weight="800" fill="#0f172a">ELÉTRICO</text>
+        </g>`;
+    }
+
+    function signRoundProhib(x, y, inner) {
+      return `<g transform="translate(${x},${y})">
+        <circle cx="0" cy="0" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/>
+        ${inner}
+      </g>`;
+    }
+
+    function signBlueSquare(x, y, inner) {
+      return `<g transform="translate(${x},${y})">
+        <rect x="-36" y="-36" width="72" height="72" rx="7" fill="#0284c7" stroke="#fff" stroke-width="3"/>
+        ${inner}
+      </g>`;
+    }
+
+    // =========================================================================
+    // 16 CURATED SIMULATION QUESTIONS (Verified Portuguese Código da Estrada)
+    // =========================================================================
+    const QUESTIONS = [
+      {
+        id: 1,
+        category: "Rotondas",
+        trapType: "Regla de carriles (Art. 14.º-A)",
+        question: "Pretende sair na 2.ª saída desta rotunda (em frente). Como deve proceder?",
+        vocab: [
+          ["2.ª saída", "segunda salida (seguir recto en este cruce)"],
+          ["via de trânsito", "carril (no toda la calzada)"],
+          ["imediatamente anterior", "la salida justo antes de la tuya"]
+        ],
+        options: [
+          "Circular sempre pela via da direita desde a entrada para facilitar a saída.",
+          "Entrar ocupando a via interior (esquerda), e passar para a via da direita apenas após ultrapassar a 1.ª saída.",
+          "Circular pela via da esquerda até ao momento exato de virar na 2.ª saída, cortando a via da direita."
+        ],
+        correct: 1,
+        trap: "En Argentina/España mucha gente circula por el carril exterior para todo. En Portugal el Art. 14.º-A obliga a usar la vía interior si NO vas a la 1.ª saída, y cambiar a la derecha solo DESPUÉS de pasar la salida anterior (y nunca cortar directo desde la izquierda sin ocupar antes el carril derecho).",
+        rule: "Art. 14.º-A: 1.ª salida = carril derecho desde la entrada. Resto de salidas (2.ª, 3.ª...) = carril interior/más conveniente y pasar al derecho tras superar la salida inmediatamente anterior.",
+        svg: svgWrap(`
+          <rect x="0" y="0" width="520" height="310" fill="#86efac"/>
+          <rect x="195" y="0" width="130" height="310" fill="#334155"/>
+          <rect x="0" y="95" width="520" height="120" fill="#334155"/>
+          <circle cx="260" cy="155" r="95" fill="#334155" stroke="#fff" stroke-width="3"/>
+          <circle cx="260" cy="155" r="64" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="8 7"/>
+          <circle cx="260" cy="155" r="34" fill="#15803d" stroke="#fff" stroke-width="3"/>
+          <line x1="260" y1="248" x2="260" y2="310" stroke="#fff" stroke-width="3"/>
+          <line x1="292" y1="252" x2="292" y2="310" stroke="#fff" stroke-width="2" stroke-dasharray="7 6"/>
+          <line x1="260" y1="0" x2="260" y2="62" stroke="#fff" stroke-width="3"/>
+          <line x1="355" y1="155" x2="520" y2="155" stroke="#fff" stroke-width="3"/>
+          <line x1="0" y1="155" x2="165" y2="155" stroke="#fff" stroke-width="3"/>
+          <!-- Route arrow -->
+          <path d="M 276 288 L 276 220 A 48 48 0 0 1 304 135 Q 290 95 292 25" fill="none" stroke="#38bdf8" stroke-width="5" stroke-dasharray="7 5"/>
+          <polygon points="292,15 285,30 299,30" fill="#38bdf8"/>
+          ${drawCar(276, 278, 0, "#2563eb", "EU", true)}
+          <text x="395" y="182" fill="#fde047" font-size="13" font-weight="800">1.ª Saída →</text>
+          <text x="306" y="42" fill="#fde047" font-size="13" font-weight="800">↑ 2.ª Saída</text>
+        `)
+      },
+      {
+        id: 2,
+        category: "Prioridades",
+        trapType: "Velocípede vs Veículo a motor (Art. 30.º)",
+        question: "Neste cruzamento sem sinalização, a quem devo ceder a passagem?",
+        vocab: [
+          ["cruzamento sem sinalização", "cruce de 4 calles sin señales"],
+          ["velocípede", "bicicleta"],
+          ["automóvel pesado", "camión / autobús"]
+        ],
+        options: [
+          "A ambos os veículos, porque o pesado tem prioridade pelo seu porte.",
+          "Apenas ao velocípede, porque se apresenta pela direita.",
+          "A nenhum, porque os automóveis têm sempre prioridade sobre os velocípedes."
+        ],
+        correct: 1,
+        trap: "¡Cuidado con la trampa antigua o intuitiva! Desde 2014 en Portugal, las bicicletas (velocípedes) tienen exactamente el mismo derecho de paso que un coche cuando vienen por la derecha. Solo los carros de tracción animal y animales ceden ante vehículos a motor.",
+        rule: "Art. 30.º: En cruces sin señalización rige la regla general de prioridad a la derecha (incluyendo bicicletas). El pesado viene por tu izquierda, así que él te cede a ti.",
+        svg: svgWrap(`
+          <rect width="520" height="310" fill="#bbf7d0"/>
+          <rect x="200" y="0" width="120" height="310" fill="#334155"/>
+          <rect x="0" y="95" width="520" height="120" fill="#334155"/>
+          <line x1="260" y1="0" x2="260" y2="95" stroke="#fff" stroke-width="2" stroke-dasharray="8 6"/>
+          <line x1="260" y1="215" x2="260" y2="310" stroke="#fff" stroke-width="2" stroke-dasharray="8 6"/>
+          <line x1="0" y1="155" x2="200" y2="155" stroke="#fff" stroke-width="2" stroke-dasharray="8 6"/>
+          <line x1="320" y1="155" x2="520" y2="155" stroke="#fff" stroke-width="2" stroke-dasharray="8 6"/>
+          ${drawCar(290, 260, 0, "#2563eb", "EU")}
+          ${drawBike(395, 125, -90)}
+          <text x="395" y="102" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">Velocípede</text>
+          ${drawHeavy(105, 185, 90, "#dc2626", "PESADO")}
+        `)
+      },
+      {
+        id: 3,
+        category: "Prioridades",
+        trapType: "Saída de caminho particular / estacionamento (Art. 31.º)",
+        question: "O veículo vermelho sai de um parque de estacionamento pela minha direita. Quem tem prioridade?",
+        vocab: [
+          ["parque de estacionamento", "parking / estacionamiento"],
+          ["entroncamento", "cruce en T"],
+          ["ceder a passagem", "ceder el paso"]
+        ],
+        options: [
+          "O veículo vermelho, porque se apresenta pela direita num local sem sinalização.",
+          "Eu tenho prioridade; quem sai de um parque de estacionamento ou caminho particular deve sempre ceder a passagem.",
+          "Depende da velocidade a que eu circular."
+        ],
+        correct: 1,
+        trap: "En la imagen no hay señal de STOP ni triángulo y el coche rojo viene por tu derecha. La trampa visual está en de DÓNDE sale: un parque de estacionamento, gasolinera o camino particular.",
+        rule: "Art. 31.º n.º 1 a): Debe SIEMPRE ceder el paso el conductor que salga de un parque de estacionamiento, zona de abastecimiento de combustible o cualquier predio o camino particular.",
+        svg: svgWrap(`
+          <rect width="520" height="310" fill="#cbd5e1"/>
+          <rect x="200" y="0" width="120" height="310" fill="#334155"/>
+          <line x1="260" y1="0" x2="260" y2="310" stroke="#fff" stroke-width="2" stroke-dasharray="8 6"/>
+          <!-- Parking lot on right -->
+          <rect x="320" y="75" width="180" height="150" rx="8" fill="#64748b" stroke="#94a3b8" stroke-width="3"/>
+          <rect x="440" y="90" width="46" height="24" fill="none" stroke="#fff" stroke-width="2"/>
+          <rect x="440" y="190" width="46" height="24" fill="none" stroke="#fff" stroke-width="2"/>
+          <rect x="345" y="88" width="28" height="28" rx="4" fill="#0284c7"/>
+          <text x="359" y="108" text-anchor="middle" fill="#fff" font-weight="900" font-size="18">P</text>
+          <text x="410" y="65" text-anchor="middle" fill="#0f172a" font-weight="800" font-size="12">Parque de Estacionamento</text>
+          ${drawCar(290, 245, 0, "#2563eb", "EU")}
+          ${drawCar(370, 150, -90, "#dc2626", "")}
+        `)
+      },
+      {
+        id: 4,
+        category: "Ultrapassagens",
+        trapType: "Ultrapassagem pela direita (Art. 37.º e 41.º)",
+        question: "O veículo da frente assinala a mudança de direção para a esquerda. Posso ultrapassá-lo pela direita?",
+        vocab: [
+          ["assinala a mudança de direção", "señaliza con el guiño/pisca"],
+          ["pela direita", "por la derecha"],
+          ["faixa de rodagem", "calzada"]
+        ],
+        options: [
+          "Não, porque a ultrapassagem faz-se sempre pela esquerda.",
+          "Sim, devo fazê-lo pela direita, pois deixou livre a parte mais à direita da faixa de rodagem.",
+          "Não, porque está próximo de um entroncamento."
+        ],
+        correct: 1,
+        trap: "Doble trampa: la palabra 'sempre' en la A, y el cruce cerca en la C. Aunque normalmente está prohibido adelantar en cruces (Art. 41.º), la ley hace una EXCEPCIÓN expresa cuando adelantas por la derecha al que gira a la izquierda.",
+        rule: "Art. 37.º n.º 1 y Art. 41.º n.º 4: DEBE hacerse por la derecha el adelantamiento de un vehículo cuyo conductor haya señalizado debidamente su intención de girar a la izquierda y dejado libre el lado derecho.",
+        svg: svgWrap(`
+          <rect width="520" height="310" fill="#bbf7d0"/>
+          <rect x="170" y="0" width="180" height="310" fill="#334155"/>
+          <rect x="0" y="95" width="170" height="100" fill="#334155"/>
+          <line x1="260" y1="0" x2="260" y2="310" stroke="#fff" stroke-width="2" stroke-dasharray="10 8"/>
+          <!-- Red car positioned near center line, left blinker ON -->
+          ${drawCar(282, 160, 0, "#dc2626", "", true, false)}
+          <path d="M 282 130 Q 260 115 110 120" fill="none" stroke="#f97316" stroke-width="3" stroke-dasharray="5 4"/>
+          <!-- Blue car passing on right -->
+          ${drawCar(318, 252, 0, "#2563eb", "EU")}
+          <path d="M 322 220 L 322 95" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="6 4"/>
+          <polygon points="322,85 316,98 328,98" fill="#38bdf8"/>
+        `)
+      },
+      {
+        id: 5,
+        category: "Ultrapassagens",
+        trapType: "Linha mista + veículo lento",
+        question: "Posso iniciar a ultrapassagem ao trator agrícola neste local?",
+        vocab: [
+          ["linha mista", "línea doble (una continua y una discontinua)"],
+          ["trator agrícola", "tractor agrícola (vehículo lento)"],
+          ["transpor", "cruzar / pisar"]
+        ],
+        options: [
+          "Sim, porque se trata de um trator agrícola em marcha lenta.",
+          "Sim, porque existe uma linha descontínua na faixa de rodagem.",
+          "Não, porque a linha mais próxima do meu lado é contínua."
+        ],
+        correct: 2,
+        trap: "Poner un tractor lento en la foto es el clásico cebo para que pienses '¡puedo pasarlo aunque haya línea continua!'. No: con señal C14a sí puedes pasar bicis/motos de 2 ruedas, pero NUNCA puedes pisar una línea continua que está de tu lado.",
+        rule: "Marcas viales (M3 — linha mista): Solo puedes cruzar la línea si la línea más próxima a tu sentido de marcha es la discontinua. Si es la continua, está terminantemente prohibido pisarla.",
+        svg: svgWrap(`
+          <rect width="520" height="310" fill="#a7f3d0"/>
+          <rect x="0" y="75" width="520" height="160" fill="#334155"/>
+          <!-- M3 Mixed line: solid on bottom (our side), dashed on top -->
+          <line x1="0" y1="158" x2="520" y2="158" stroke="#fff" stroke-width="4"/>
+          <line x1="0" y1="149" x2="520" y2="149" stroke="#fff" stroke-width="3" stroke-dasharray="14 10"/>
+          <!-- Tractor moving right on bottom lane -->
+          <g transform="translate(335,195) rotate(90)">
+            <rect x="-18" y="-22" width="36" height="44" rx="5" fill="#16a34a" stroke="#0f172a" stroke-width="2"/>
+            <text x="0" y="4" text-anchor="middle" fill="#fff" font-size="9" font-weight="800">TRATOR</text>
+          </g>
+          ${drawCar(155, 195, 90, "#2563eb", "EU")}
+          <text x="260" y="55" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="800">Linha mista (contínua do seu lado)</text>
+        `)
+      },
+      {
+        id: 6,
+        category: "Prioridades",
+        trapType: "Ceder a passagem vs Fazer marcha atrás (Art. 33.º)",
+        question: "Dois automóveis ligeiros encontram-se nesta via estreita de forte inclinação, à mesma distância de um local de cruzamento. Qual deve fazer marcha atrás?",
+        vocab: [
+          ["forte inclinação", "pendiente pronunciada"],
+          ["cruzamento de veículos", "cruce frente a frente en sentido opuesto"],
+          ["fazer marcha atrás", "dar marcha atrás / recuar"]
+        ],
+        options: [
+          "O que vai a descer, porque deve ceder a passagem.",
+          "O que vai a subir, salvo se a manobra for manifestamente mais fácil para o que desce.",
+          "O veículo de cor azul, porque o vermelho tem prioridade em qualquer subida."
+        ],
+        correct: 1,
+        trap: "¡La trampa más famosa del IMT! Todo el mundo memoriza 'quien baja cede el paso' (n.º 1 del Art. 33.º). Pero cuando YA quedaron frente a frente y hay que HACER MARCHA ATRÁS (n.º 2), recúa quien SUBE (porque dar marcha atrás cuesta abajo es más fácil que recuar cuesta arriba).",
+        rule: "Art. 33.º n.º 2: En igualdad de categoría y distancia, hace marcha atrás quien SUBE (salvo si es manifiestamente más fácil para quien baja). Nota: si hubiera un pesado y un ligeiro, recuaría el ligeiro.",
+        svg: svgWrap(`
+          <rect width="520" height="310" fill="#cbd5e1"/>
+          <polygon points="0,260 520,80 520,310 0,310" fill="#64748b"/>
+          <path d="M 40 245 L 480 95 L 480 165 L 40 300 Z" fill="#334155"/>
+          <text x="115" y="130" fill="#0f172a" font-size="14" font-weight="800">↘ A DESCER</text>
+          <text x="345" y="75" fill="#0f172a" font-size="14" font-weight="800">A SUBIR ↗</text>
+          ${drawCar(195, 225, 70, "#2563eb", "SOBE")}
+          ${drawCar(315, 185, -110, "#dc2626", "DESCE")}
+          <text x="260" y="34" text-anchor="middle" fill="#b91c1c" font-size="13" font-weight="800">⚠️ Atenção: pergunta quem faz MARCHA ATRÁS</text>
+        `)
+      },
+      {
+        id: 7,
+        category: "Paragem & Estacionamento",
+        trapType: "Paragem rápida perto da passadeira (Art. 49.º)",
+        question: "O condutor imobilizou o automóvel a 3 metros antes da passadeira apenas 30 segundos para largar um passageiro, mantendo-se ao volante. É permitido?",
+        vocab: [
+          ["passadeira", "senda peatonal"],
+          ["largar um passageiro", "bajar a un pasajero"],
+          ["paragem vs estacionamento", "detención breve vs estacionamiento"]
+        ],
+        options: [
+          "Sim, porque se trata de uma paragem e não de um estacionamento.",
+          "Sim, desde que ative as luzes avisadoras de perigo (quatro piscas).",
+          "Não, porque a menos de 5 metros antes das passadeiras é proibido parar e estacionar."
+        ],
+        correct: 2,
+        trap: "El texto te seduce explicando la definición de 'paragem' (30 segundos, conductor al volante, bajar pasajero). Pero aunque SÍ sea una 'paragem', el Art. 49.º prohíbe AMBAS cosas (parar y estacionar) a menos de 5 m antes de la passadeira.",
+        rule: "Art. 49.º n.º 1 d): Está prohibido PARAR O ESTACIONAR en las passadeiras y a menos de 5 metros ANTES de ellas (para no tapar visibilidad a los peatones).",
+        svg: svgWrap(`
+          <rect width="520" height="310" fill="#e2e8f0"/>
+          <rect x="0" y="75" width="520" height="160" fill="#334155"/>
+          <line x1="0" y1="155" x2="320" y2="155" stroke="#fff" stroke-width="2" stroke-dasharray="10 8"/>
+          <!-- Passadeira -->
+          <g fill="#fff">
+            <rect x="335" y="85" width="38" height="16"/>
+            <rect x="335" y="111" width="38" height="16"/>
+            <rect x="335" y="137" width="38" height="16"/>
+            <rect x="335" y="163" width="38" height="16"/>
+            <rect x="335" y="189" width="38" height="16"/>
+            <rect x="335" y="215" width="38" height="14"/>
+          </g>
+          ${drawCar(210, 200, 90, "#2563eb", "EU", true, true)}
+          <line x1="236" y1="200" x2="335" y2="200" stroke="#fde047" stroke-width="3"/>
+          <text x="285" y="192" text-anchor="middle" fill="#fde047" font-size="13" font-weight="800">3 m</text>
+          <text x="260" y="45" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="800">Condutor ao volante (quatro piscas ligados)</text>
+        `)
+      },
+      {
+        id: 8,
+        category: "Paragem & Estacionamento",
+        trapType: "Sinal C15 (Estacionamento proibido) vs C16",
+        question: "Perante este sinal vertical (C15), posso imobilizar o veículo por 1 minuto apenas para a entrada de um passageiro, ficando pronto a retomar a marcha?",
+        vocab: [
+          ["imobilizar o veículo", "detener el vehículo"],
+          ["pronto a retomar a marcha", "listo para arrancar (definición de PARAGEM)"],
+          ["C15", "una sola barra roja = proibido estacionar"]
+        ],
+        options: [
+          "Não, este sinal proíbe tanto a paragem como o estacionamento.",
+          "Sim, porque a manobra descrita é uma paragem, e o sinal proíbe apenas o estacionamento.",
+          "Não, exceto se for um motociclo."
+        ],
+        correct: 1,
+        trap: "Al revés que la pregunta anterior: aquí SÍ importa diferenciar 'paragem' de 'estacionamento'. Una sola barra diagonal roja (C15) prohíbe solo ESTACIONAR, así que SÍ puedes hacer PARAGEM. (La cruz en X — C16 — prohíbe ambas).",
+        rule: "Sinal C15 = Estacionamento proibido (1 barra). Sinal C16 = Paragem e estacionamento proibidos (X).",
+        svg: svgWrap(`
+          <rect width="520" height="310" fill="#cbd5e1"/>
+          <rect x="0" y="150" width="520" height="160" fill="#334155"/>
+          <rect x="0" y="130" width="520" height="22" fill="#94a3b8"/>
+          <line x1="120" y1="80" x2="120" y2="145" stroke="#475569" stroke-width="6"/>
+          <g transform="translate(120,75)">
+            <circle cx="0" cy="0" r="34" fill="#0284c7" stroke="#dc2626" stroke-width="8"/>
+            <line x1="-22" y1="-22" x2="22" y2="22" stroke="#dc2626" stroke-width="8"/>
+          </g>
+          <text x="120" y="25" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="800">Sinal C15 (1 barra)</text>
+          ${drawCar(310, 195, 90, "#2563eb", "EU")}
+          <circle cx="385" cy="138" r="7" fill="#0f172a"/>
+          <rect x="380" y="145" width="10" height="18" rx="3" fill="#16a34a"/>
+          <text x="385" y="122" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">Passageiro a entrar</text>
+        `)
+      },
+      {
+        id: 9,
+        category: "Velocidades & Luzes",
+        trapType: "Luzes de estrada (máximos) vs cruzamento (médios) com nevoeiro",
+        question: "Circula de noite fora das localidades com nevoeiro intenso. Que luzes deve utilizar?",
+        vocab: [
+          ["nevoeiro intenso", "niebla densa"],
+          ["luzes de estrada", "luces altas / largas (máximos)"],
+          ["luzes de cruzamento", "luces bajas / cortas (médios)"]
+        ],
+        options: [
+          "Luzes de estrada (máximos), porque está fora das localidades e sem iluminação.",
+          "Luzes de cruzamento (médios) e, se o veículo tiver, luz de nevoeiro, nunca ligando os máximos.",
+          "Apenas luzes de presença (mínimos) para não encandear."
+        ],
+        correct: 1,
+        trap: "Doble trampa: 1) 'Luzes de estrada' en español suena a luces normales de ruta, pero son las ALTAS; 2) con niebla las altas rebotan en las gotas de agua y te ciegan (efecto pared blanca).",
+        rule: "Art. 61.º: Con niebla intensa o lluvia fuerte están PROHIBIDOS los máximos (luzes de estrada). Se usan médios (luzes de cruzamento) + luz de nevoeiro.",
+        svg: svgWrap(`
+          <rect width="520" height="310" fill="#1e293b"/>
+          <rect x="0" y="185" width="520" height="125" fill="#334155"/>
+          <ellipse cx="320" cy="145" rx="180" ry="70" fill="rgba(226,232,240,0.45)"/>
+          <ellipse cx="180" cy="120" rx="150" ry="55" fill="rgba(241,245,249,0.42)"/>
+          ${drawCar(150, 235, 90, "#2563eb", "EU", false, false, true)}
+          <text x="260" y="45" text-anchor="middle" fill="#f8fafc" font-size="15" font-weight="800">🌫️ Nevoeiro intenso — Fora das localidades</text>
+        `, "#0f172a")
+      },
+      {
+        id: 10,
+        category: "Velocidades & Luzes",
+        trapType: "Sinal H25 (Via reservada) vs H24 (Autoestrada)",
+        question: "A partir deste sinal (H25), qual é a velocidade máxima instantânea para um motociclo simples (>50 cc) e para um automóvel ligeiro sem reboque?",
+        vocab: [
+          ["via reservada a automóveis e motociclos", "vía rápida reservada (NO es autoestrada)"],
+          ["velocidade instantânea", "velocidad máxima en cualquier momento"]
+        ],
+        options: [
+          "120 km/h.",
+          "100 km/h.",
+          "90 km/h."
+        ],
+        correct: 1,
+        trap: "Se confunde muchísimo la señal azul con un coche blanco (H25 = Via reservada, 100 km/h) con la de Autoestrada (H24 = puente sobre doble calzada, 120 km/h).",
+        rule: "Art. 27.º: Via reservada a automóveis e motociclos (H25) → máximo 100 km/h para ligeiros sem reboque y motociclos (>50 cc sem carro lateral).",
+        svg: svgWrap(`
+          <rect width="520" height="310" fill="#cbd5e1"/>
+          <rect x="0" y="190" width="520" height="120" fill="#334155"/>
+          <line x1="150" y1="130" x2="150" y2="195" stroke="#475569" stroke-width="6"/>
+          ${signBlueSquare(150, 95, `
+            <rect x="-20" y="-4" width="40" height="15" rx="4" fill="#fff"/>
+            <path d="M -13 -4 L -8 -15 L 9 -15 L 14 -4 Z" fill="#fff"/>
+            <circle cx="-11" cy="12" r="5" fill="#0284c7" stroke="#fff" stroke-width="2"/>
+            <circle cx="11" cy="12" r="5" fill="#0284c7" stroke="#fff" stroke-width="2"/>
+          `)}
+          <text x="340" y="90" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="800">Sinal H25</text>
+          <text x="340" y="114" text-anchor="middle" fill="#475569" font-size="12" font-weight="700">(Via reservada a automóveis e motociclos)</text>
+          ${drawMoto(320, 245, 90, "#dc2626")}
+          ${drawCar(415, 245, 90, "#2563eb")}
+        `)
+      },
+      {
+        id: 11,
+        category: "Velocidades & Luzes",
+        trapType: "Zona de Coexistência (Sinal H46)",
+        question: "Ao entrar na zona assinalada por este sinal (H46), qual é a velocidade máxima e que regra se aplica aos peões?",
+        vocab: [
+          ["zona de coexistência", "zona compartida peatones-vehículos"],
+          ["peões", "peatones"],
+          ["largura da via", "ancho de toda la calle"]
+        ],
+        options: [
+          "30 km/h; os peões devem circular apenas nos passeios.",
+          "20 km/h; os peões podem utilizar toda a largura da via pública.",
+          "50 km/h; os veículos mantêm prioridade fora das passadeiras."
+        ],
+        correct: 1,
+        trap: "En muchos países las zonas residenciales/escolares son de 30 km/h. En Portugal, la Zona de Coexistência (H46) es estrictamente 20 km/h y los peatones pueden usar toda la calle (y los niños pueden jugar en ella).",
+        rule: "Art. 27.º e Art. 78.º-A: Zona de coexistência → máximo 20 km/h; peatones usan toda la calzada y los conductores no deben comprometer su seguridad ni estorbarlos.",
+        svg: svgWrap(`
+          <rect width="520" height="310" fill="#e2e8f0"/>
+          <g transform="translate(260,145)">
+            <rect x="-78" y="-95" width="156" height="190" rx="10" fill="#0284c7" stroke="#fff" stroke-width="5"/>
+            <!-- House -->
+            <polygon points="15,-65 55,-65 55,-30 15,-30" fill="#fff"/>
+            <polygon points="8,-65 35,-82 62,-65" fill="#fff"/>
+            <!-- Car -->
+            <rect x="-56" y="-42" width="46" height="18" rx="4" fill="#fff"/>
+            <circle cx="-46" cy="-23" r="5" fill="#0284c7" stroke="#fff" stroke-width="2"/>
+            <circle cx="-20" cy="-23" r="5" fill="#0284c7" stroke="#fff" stroke-width="2"/>
+            <!-- Pedestrian + Ball -->
+            <circle cx="-30" cy="22" r="8" fill="#fff"/>
+            <rect x="-35" y="32" width="10" height="30" rx="3" fill="#fff"/>
+            <circle cx="28" cy="52" r="7" fill="#fde047"/>
+            <circle cx="46" cy="30" r="6" fill="#fff"/>
+            <rect x="42" y="38" width="8" height="24" rx="2" fill="#fff"/>
+          </g>
+          <text x="260" y="275" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="800">Sinal H46 — Zona residencial ou de coexistência</text>
+        `)
+      },
+      {
+        id: 12,
+        category: "Velocidades & Luzes",
+        trapType: "Recém-encartado: velocidade vs álcool",
+        question: "Um condutor recém-encartado (carta há 1 ano) conduz um automóvel ligeiro sem reboque em autoestrada. Qual o seu limite de velocidade e a taxa de álcool que já constitui contraordenação?",
+        vocab: [
+          ["recém-encartado", "conductor novato (primeros 3 años)"],
+          ["contraordenação", "infracción / multa"]
+        ],
+        options: [
+          "90 km/h e 0,5 g/l.",
+          "120 km/h e igual ou superior a 0,2 g/l.",
+          "100 km/h e igual ou superior a 0,2 g/l."
+        ],
+        correct: 1,
+        trap: "¡Mito súper común! En Portugal NO existe límite reducido de 90 km/h para principiantes (eso se abolió en 1988). Su límite es 120 km/h como todos, PERO la tasa de alcohol sancionable baja de 0,5 a 0,2 g/l durante 3 años.",
+        rule: "Art. 27.º + Art. 81.º n.º 3: Recém-encartado = mismos límites de velocidad; alcohol contraordenación ≥ 0,2 g/l (muito grave ≥ 0,5 g/l). Con 1 muito grave o 2 graves en 3 años pierde la carta.",
+        svg: svgWrap(`
+          <rect width="520" height="310" fill="#cbd5e1"/>
+          <rect x="0" y="185" width="520" height="125" fill="#334155"/>
+          <line x1="0" y1="248" x2="520" y2="248" stroke="#fff" stroke-width="3" stroke-dasharray="14 10"/>
+          ${signBlueSquare(135, 95, `
+            <polygon points="-24,22 -10,-20 -4,-20 -12,22" fill="#fff"/>
+            <polygon points="24,22 10,-20 4,-20 12,22" fill="#fff"/>
+            <rect x="-26" y="-2" width="52" height="7" fill="#fff"/>
+          `)}
+          <text x="135" y="152" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="800">Autoestrada (H24)</text>
+          <rect x="245" y="42" width="235" height="90" rx="10" fill="#fff" stroke="#0f4c81" stroke-width="2"/>
+          <text x="362" y="72" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="800">Condutor: 1 ano de carta</text>
+          <text x="362" y="96" text-anchor="middle" fill="#475569" font-size="12" font-weight="700">(Regime Probatório)</text>
+          <text x="362" y="118" text-anchor="middle" fill="#b91c1c" font-size="11" font-weight="700">Sem dístico de 90!</text>
+          ${drawCar(260, 218, 90, "#2563eb", "EU")}
+        `)
+      },
+      {
+        id: 13,
+        category: "Motos",
+        trapType: "Sinal C14a (Proibição de ultrapassar) com motociclos",
+        question: "Perante o sinal C14a e com linha descontínua, qual destas manobras é PERMITIDA?",
+        vocab: [
+          ["C14a", "prohibición de adelantar"],
+          ["carro lateral", "sidecar"],
+          ["ciclomotor", "ciclomotor (≤ 50 cc)"]
+        ],
+        options: [
+          "Um motociclo pode ultrapassar um automóvel ligeiro.",
+          "Um automóvel (ou motociclo) pode ultrapassar um motociclo de duas rodas sem carro lateral.",
+          "É proibida a ultrapassagem de qualquer veículo sem exceção."
+        ],
+        correct: 1,
+        trap: "Muchos alumnos de moto creen que con C14a una moto sí puede adelantar a un coche por ser estrecha (¡FALSO!), o al revés, creen que prohíbe adelantar a TODOS sin excepción (¡FALSO!).",
+        rule: "Sinal C14a: Prohíbe adelantar a vehículos que NO sean velocípedes, ciclomotores de 2 ruedas o motociclos de 2 ruedas SIN sidecar. O sea: una moto NO puede adelantar un coche, pero un coche (o moto) SÍ puede adelantar a una moto de 2 ruedas sin sidecar (si no hay línea continua).",
+        svg: svgWrap(`
+          <rect width="520" height="310" fill="#bbf7d0"/>
+          <rect x="0" y="115" width="520" height="160" fill="#334155"/>
+          <line x1="0" y1="195" x2="520" y2="195" stroke="#fff" stroke-width="2" stroke-dasharray="12 10"/>
+          ${signRoundProhib(95, 65, `
+            <rect x="-20" y="-8" width="16" height="14" rx="2" fill="#0f172a"/>
+            <rect x="4" y="-8" width="16" height="14" rx="2" fill="#dc2626"/>
+          `)}
+          <text x="195" y="68" fill="#0f172a" font-size="13" font-weight="800">Sinal C14a + Linha descontínua</text>
+          ${drawCar(185, 232, 90, "#2563eb", "EU")}
+          ${drawMoto(320, 232, 90, "#dc2626")}
+          <text x="320" y="266" text-anchor="middle" fill="#fde047" font-size="11" font-weight="700">Motociclo 2 rodas</text>
+        `)
+      },
+      {
+        id: 14,
+        category: "Motos",
+        trapType: "Circular entre filas de trânsito (filtering)",
+        question: "O trânsito na autoestrada está muito lento em filas paralelas. O condutor de um motociclo pode circular pelo meio entre as duas filas de automóveis para avançar mais depressa?",
+        vocab: [
+          ["filas paralelas", "filas paralelas de tráfico denso"],
+          ["pelo meio", "entre carriles / filtrando"],
+          ["distância lateral", "distancia lateral de seguridad"]
+        ],
+        options: [
+          "Sim, desde que circule a menos de 30 km/h.",
+          "Sim, nos motociclos de duas rodas sem carro lateral.",
+          "Não, é proibido circular entre filas ou em ziguezague."
+        ],
+        correct: 2,
+        trap: "Como en la vida real todo el mundo ve motos pasar entre los coches en Lisboa u Oporto, muchos marcan 'Sí, a baja velocidad'. ¡En el Código da Estrada es ILEGAL!",
+        rule: "Art. 15.º y Art. 18.º: En Portugal está prohibido que las motos filtren entre filas o cambien en zigzag; deben ocupar un carril y guardar distancia lateral de seguridad.",
+        svg: svgWrap(`
+          <rect width="520" height="310" fill="#cbd5e1"/>
+          <rect x="110" y="0" width="300" height="310" fill="#334155"/>
+          <line x1="260" y1="0" x2="260" y2="310" stroke="#fff" stroke-width="3" stroke-dasharray="12 10"/>
+          ${drawCar(185, 85, 0, "#64748b")}
+          ${drawCar(185, 195, 0, "#94a3b8")}
+          ${drawCar(335, 95, 0, "#475569")}
+          ${drawCar(335, 205, 0, "#64748b")}
+          ${drawMoto(260, 245, 0, "#dc2626")}
+          <path d="M 260 220 L 260 65" fill="none" stroke="#f97316" stroke-width="4" stroke-dasharray="6 4"/>
+          <polygon points="260,52 254,66 266,66" fill="#f97316"/>
+        `)
+      },
+      {
+        id: 15,
+        category: "Motos",
+        trapType: "Idade mínima de passageiro na mota (Art. 91.º)",
+        question: "Num motociclo convencional de duas rodas, a partir de que idade mínima é permitido transportar uma criança como passageiro (com capacete homologado)?",
+        vocab: [
+          ["à retaguarda", "en el asiento trasero"],
+          ["capacete homologado", "casco homologado"],
+          ["caixa rígida", "cabina/caja cerrada rígida (ej. triciclo cerrado)"]
+        ],
+        options: [
+          "A partir dos 7 anos.",
+          "A partir dos 12 anos.",
+          "A qualquer idade, desde que use capacete."
+        ],
+        correct: 0,
+        trap: "Mucha gente confunde los 12 años (edad de la regla de asiento delantero en coche si < 135 cm) con la edad mínima en moto. En motociclos, triciclos y ciclomotores sin caja rígida, la edad mínima es 7 años.",
+        rule: "Art. 91.º: Prohibido transportar pasajeros menores de 7 años en motociclos, triciclos, quadriciclos y ciclomotores (salvo que tengan caja rígida no destinada solo a carga).",
+        svg: svgWrap(`
+          <rect width="520" height="310" fill="#e2e8f0"/>
+          <rect x="0" y="210" width="520" height="100" fill="#334155"/>
+          <g transform="translate(260,165)">
+            <circle cx="-55" cy="35" r="24" fill="none" stroke="#0f172a" stroke-width="8"/>
+            <circle cx="55" cy="35" r="24" fill="none" stroke="#0f172a" stroke-width="8"/>
+            <path d="M -55 35 L -15 -5 L 45 -5 L 55 35" fill="none" stroke="#dc2626" stroke-width="9" stroke-linejoin="round"/>
+            <circle cx="20" cy="-42" r="14" fill="#0f4c81"/>
+            <circle cx="-25" cy="-32" r="11" fill="#f97316"/>
+            <text x="-25" y="-50" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="800">Passageiro: ? anos</text>
+          </g>
+        `)
+      },
+      {
+        id: 16,
+        category: "Prioridades",
+        trapType: "Veículo sobre carris pela esquerda (Art. 32.º n.º 2)",
+        question: "Neste cruzamento sem sinalização, o elétrico aproxima-se pela sua esquerda. Quem tem prioridade?",
+        vocab: [
+          ["veículo sobre carris", "vehículo sobre raíles (tranvía / elétrico)"],
+          ["pela esquerda", "por tu izquierda"]
+        ],
+        options: [
+          "Eu tenho prioridade, porque me apresento pela direita do elétrico.",
+          "O elétrico tem prioridade; nos cruzamentos devemos ceder passagem aos veículos sobre carris.",
+          "Só cedo passagem ao elétrico se tiver sinal de STOP."
+        ],
+        correct: 1,
+        trap: "Ves el cruce sin señales y aplicas mecánicamente 'yo vengo por su derecha'. ¡Error! En cruces y entroncamentos, los vehículos sobre raíles (elétricos) tienen prioridad independientemente del lado por el que vengan.",
+        rule: "Art. 32.º n.º 2: En cruzamentos e entroncamentos los conductores deben ceder paso a los vehículos que se desplacen sobre carris.",
+        svg: svgWrap(`
+          <rect width="520" height="310" fill="#cbd5e1"/>
+          <rect x="200" y="0" width="120" height="310" fill="#334155"/>
+          <rect x="0" y="95" width="520" height="120" fill="#334155"/>
+          <!-- Tram rails -->
+          <line x1="0" y1="145" x2="520" y2="145" stroke="#94a3b8" stroke-width="3"/>
+          <line x1="0" y1="165" x2="520" y2="165" stroke="#94a3b8" stroke-width="3"/>
+          ${drawTram(105, 155, 90)}
+          ${drawCar(290, 260, 0, "#2563eb", "EU")}
+          <text x="105" y="82" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="800">Elétrico (sobre carris)</text>
+        `)
+      },
+      {
+        id: 17,
+        category: "Velocidades & Luzes",
+        trapType: "Velocidade mínima em autoestrada (Art. 27.º)",
+        question: "Numa autoestrada com trânsito fluido e boas condições meteorológicas, pode um automóvel ligeiro circular a 40 km/h?",
+        vocab: [
+          ["trânsito fluido", "tráfico despejado / fluido"],
+          ["velocidade inferior a", "velocidad menor que"]
+        ],
+        options: [
+          "Sim, porque circular devagar é sempre mais seguro.",
+          "Não, na autoestrada é proibido circular a velocidade inferior a 50 km/h.",
+          "Sim, desde que circule na via mais à direita com os quatro piscas."
+        ],
+        correct: 1,
+        trap: "Mucha gente cree que solo hay velocidad máxima (120 km/h) o piensa que encender los cuatro piscas te permite ir a 40 km/h sin problema. En autoestrada la velocidad MÍNIMA es 50 km/h (salvo tráfico intenso o señal específica).",
+        rule: "Art. 27.º: En autoestrada está prohibido circular a menos de 50 km/h (salvo congestionamiento o señalización diferente).",
+        svg: svgWrap(`
+          <rect width="520" height="310" fill="#cbd5e1"/>
+          <rect x="0" y="165" width="520" height="145" fill="#334155"/>
+          <line x1="0" y1="238" x2="520" y2="238" stroke="#fff" stroke-width="3" stroke-dasharray="14 10"/>
+          ${signBlueSquare(110, 85, `
+            <polygon points="-24,22 -10,-20 -4,-20 -12,22" fill="#fff"/>
+            <polygon points="24,22 10,-20 4,-20 12,22" fill="#fff"/>
+            <rect x="-26" y="-2" width="52" height="7" fill="#fff"/>
+          `)}
+          <rect x="215" y="45" width="210" height="72" rx="10" fill="#fff" stroke="#0f4c81" stroke-width="2"/>
+          <text x="320" y="77" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="800">Velocímetro: 40 km/h</text>
+          <text x="320" y="100" text-anchor="middle" fill="#15803d" font-size="12" font-weight="700">Via livre e bom tempo</text>
+          ${drawCar(260, 272, 90, "#2563eb", "40")}
+        `)
+      },
+      {
+        id: 18,
+        category: "Velocidades & Luzes",
+        trapType: "Triângulo de pré-sinalização após curva (Art. 88.º)",
+        question: "O seu automóvel avariou logo após uma curva sem visibilidade. Que distância deve respeitar ao colocar o triângulo de pré-sinalização?",
+        vocab: [
+          ["após uma curva", "después de una curva"],
+          ["retaguarda", "parte trasera del coche"],
+          ["visível a pelo menos", "visible al menos desde"]
+        ],
+        options: [
+          "Exatamente a 30 metros do carro, mesmo que fique escondido pela curva.",
+          "A pelo menos 30 metros da retaguarda do veículo, devendo ficar visível a pelo menos 100 metros (antes da curva, se necessário).",
+          "A 10 metros atrás do veículo, desde que os quatro piscas estejam ligados."
+        ],
+        correct: 1,
+        trap: "Memorizar solo '30 metros' hace fallar cuando hay una curva o lomba en la imagen! Los 30 m son la distancia mínima al vehículo, y los 100 m son la visibilidad obligatoria para quien se aproxima.",
+        rule: "Art. 88.º: Triángulo a no menos de 30 m de la parte trasera y bien visible al menos a 100 m (colocándolo antes de la curva/lomba si hace falta).",
+        svg: svgWrap(`
+          <rect width="520" height="310" fill="#bbf7d0"/>
+          <path d="M 40 290 Q 130 95 480 120" fill="none" stroke="#334155" stroke-width="95"/>
+          <path d="M 40 290 Q 130 95 480 120" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="10 8"/>
+          ${drawCar(395, 118, 95, "#2563eb", "AVARIA", true, true)}
+          <!-- Triangle before curve -->
+          <polygon points="105,198 93,218 117,218" fill="none" stroke="#dc2626" stroke-width="4"/>
+          <text x="160" y="242" fill="#0f172a" font-size="12" font-weight="800">⚠️ Triângulo visível ≥ 100 m (≥ 30 m do carro)</text>
+        `)
+      },
+      {
+        id: 19,
+        category: "Motos",
+        trapType: "Colete retrorrefletor: carro vs mota (Art. 88.º)",
+        question: "Fora das localidades, quando um automóvel ligeiro fica imobilizado na berma por avaria, quando é obrigatório vestir o colete retrorrefletor?",
+        vocab: [
+          ["colete retrorrefletor", "chaleco reflectante"],
+          ["berma", "banquina / arcén"],
+          ["antes de sair", "antes de bajarse del coche"]
+        ],
+        options: [
+          "Apenas durante a noite ou com nevoeiro.",
+          "Antes de sair do veículo para colocar o triângulo ou reparar a avaria (de dia ou de noite).",
+          "Deve estar sempre vestido durante toda a condução em estrada."
+        ],
+        correct: 1,
+        trap: "Doble trampa: NO es solo de noche, ni se usa conduciendo dentro del coche. Se viste ANTES de salir a la calzada/berma. (Dato extra: las motos de 2 ruedas están exentas de llevar chaleco y triángulo).",
+        rule: "Art. 88.º: Todos los vehículos a motor (excepto 2/3 ruedas sin caja) deben llevar chaleco y triángulo; el chaleco se viste ANTES de salir del vehículo en avería/emergencia.",
+        svg: svgWrap(`
+          <rect width="520" height="310" fill="#cbd5e1"/>
+          <rect x="0" y="130" width="520" height="140" fill="#334155"/>
+          <rect x="0" y="235" width="520" height="45" fill="#64748b"/>
+          <line x1="0" y1="235" x2="520" y2="235" stroke="#fff" stroke-width="3"/>
+          ${drawCar(310, 255, 90, "#2563eb", "EU", true, true)}
+          <!-- Person with reflective vest -->
+          <circle cx="245" cy="212" r="9" fill="#0f172a"/>
+          <rect x="237" y="222" width="16" height="24" rx="4" fill="#a3e635" stroke="#0f172a" stroke-width="2"/>
+          <text x="245" y="195" text-anchor="middle" fill="#fde047" font-size="12" font-weight="800">Vestir antes de sair!</text>
+        `)
+      },
+      {
+        id: 20,
+        category: "Motos",
+        trapType: "Profundidade mínima do piso dos pneus (Carro vs Mota)",
+        question: "Qual é a profundidade mínima legal do relevo do piso dos pneus para um automóvel ligeiro e para um motociclo, respetivamente?",
+        vocab: [
+          ["relevo do piso dos pneus", "dibujo / profundidad de la banda de rodadura"],
+          ["respetivamente", "en ese mismo orden"]
+        ],
+        options: [
+          "1,6 mm no automóvel ligeiro e 1,6 mm no motociclo.",
+          "1,6 mm no automóvel ligeiro e 1 mm no motociclo.",
+          "2 mm no automóvel ligeiro e 1,6 mm no motociclo."
+        ],
+        correct: 1,
+        trap: "Como ambos se suelen estudiar juntos, muchos responden 1,6 mm para todo. En Portugal, para automóveis ligeiros el mínimo es 1,6 mm, pero para motociclos es 1 mm.",
+        rule: "Reglamento técnico (DR 7/98): Piso mínimo legal: 1,6 mm en automóviles ligeiros (y remolques ≤3500 kg); 1 mm en motociclos.",
+        svg: svgWrap(`
+          <rect width="520" height="310" fill="#e2e8f0"/>
+          <g transform="translate(150,150)">
+            <circle cx="0" cy="0" r="68" fill="#1e293b" stroke="#0f172a" stroke-width="4"/>
+            <circle cx="0" cy="0" r="36" fill="#cbd5e1"/>
+            <text x="0" y="96" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="800">Automóvel Ligeiro</text>
+            <text x="0" y="116" text-anchor="middle" fill="#0f4c81" font-size="13" font-weight="700">Mínimo: ? mm</text>
+          </g>
+          <g transform="translate(370,150)">
+            <circle cx="0" cy="0" r="56" fill="#1e293b" stroke="#0f172a" stroke-width="4"/>
+            <circle cx="0" cy="0" r="28" fill="#cbd5e1"/>
+            <text x="0" y="96" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="800">Motociclo</text>
+            <text x="0" y="116" text-anchor="middle" fill="#dc2626" font-size="13" font-weight="700">Mínimo: ? mm</text>
+          </g>
+        `)
+      },
+      {
+        id: 21,
+        category: "Velocidades & Luzes",
+        trapType: "Criança menor de 3 anos no banco da frente (Art. 55.º)",
+        question: "Em que condições é permitido transportar uma criança de 2 anos no banco da frente de um automóvel ligeiro?",
+        vocab: [
+          ["sistema de retenção", "sillita infantil homologada"],
+          ["voltado para a retaguarda", "mirando hacia atrás (a contramarcha)"],
+          ["desativado", "apagado / desactivado"]
+        ],
+        options: [
+          "Nunca é permitido transportar crianças menores de 12 anos no banco da frente.",
+          "Em sistema de retenção voltado para a retaguarda, desde que o airbag frontal do passageiro esteja desativado.",
+          "Em cadeirinha virada para a frente, com o airbag ligado para maior proteção."
+        ],
+        correct: 1,
+        trap: "Decir 'Nunca' en la opción A es el clásico cebo. Sí pueden viajar delante menores de 3 años siempre que vayan a contramarcha (voltado para a retaguarda) Y con el airbag frontal desactivado.",
+        rule: "Art. 55.º: Regla general: menores de 12 años y < 135 cm van detrás. Excepción < 3 años delante: silla a contramarcha + airbag frontal desactivado.",
+        svg: svgWrap(`
+          <rect width="520" height="310" fill="#f1f5f9"/>
+          <rect x="80" y="75" width="360" height="165" rx="20" fill="#cbd5e1" stroke="#475569" stroke-width="4"/>
+          <rect x="145" y="115" width="90" height="85" rx="10" fill="#64748b"/>
+          <text x="190" y="162" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">Condutor</text>
+          <rect x="285" y="115" width="90" height="85" rx="10" fill="#0284c7"/>
+          <text x="330" y="150" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">Cadeira ⬅️</text>
+          <text x="330" y="170" text-anchor="middle" fill="#fde047" font-size="11" font-weight="700">Airbag OFF</text>
+          <text x="260" y="48" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="800">Banco da frente — Criança de 2 anos</text>
+        `)
+      },
+      {
+        id: 22,
+        category: "Prioridades",
+        trapType: "Ambulância atrás no sinal vermelho (Art. 7.º e 64.º)",
+        question: "Está parado na primeira fila perante o sinal vermelho e aproxima-se uma ambulância em missão de urgência atrás de si. Pode avançar para o cruzamento no vermelho para abrir caminho?",
+        vocab: [
+          ["missão urgente de socorro", "servicio urgente (luz azul y sirena)"],
+          ["linha de paragem", "línea blanca de detención"],
+          ["agente regulador", "policía dirigiendo el tráfico"]
+        ],
+        options: [
+          "Sim, os veículos prioritários obrigam sempre a avançar mesmo com sinal vermelho.",
+          "Não; deve manter-se sem entrar no cruzamento no vermelho (encostando apenas antes da linha se houver espaço), salvo ordem direta de um agente.",
+          "Sim, se ligar os quatro piscas e buzinar."
+        ],
+        correct: 1,
+        trap: "El impulso humano dice '¡pasa el rojo para dejar pasar a la ambulancia!'. Legalmente, el semáforo rojo manda sobre ti (Art. 7.º). Solo la ambulancia (o tú si te lo ordena un agente) puede cruzar bajo luz roja.",
+        rule: "Art. 7.º y Art. 64.º: El conductor común NO puede cruzar un semáforo en rojo para ceder paso a un vehículo de urgencia (salvo orden de agente). Debe esperar el verde o arrimarse sin rebasar la línea.",
+        svg: svgWrap(`
+          <rect width="520" height="310" fill="#bbf7d0"/>
+          <rect x="200" y="0" width="120" height="310" fill="#334155"/>
+          <rect x="0" y="95" width="520" height="120" fill="#334155"/>
+          <line x1="260" y1="215" x2="320" y2="215" stroke="#fff" stroke-width="5"/>
+          <!-- Traffic light RED -->
+          <rect x="338" y="195" width="24" height="58" rx="5" fill="#0f172a"/>
+          <circle cx="350" cy="208" r="7" fill="#ef4444"/>
+          <circle cx="350" cy="224" r="6" fill="#334155"/>
+          <circle cx="350" cy="240" r="6" fill="#334155"/>
+          ${drawCar(290, 245, 0, "#2563eb", "EU")}
+          ${drawHeavy(290, 295, 0, "#f8fafc", "AMBUL.")}
+          <circle cx="290" cy="272" r="5" fill="#38bdf8"/>
+        `)
+      },
+      {
+        id: 23,
+        category: "Prioridades",
+        trapType: "Hierarquia da sinalização: Agente vs Semáforo (Art. 7.º)",
+        question: "Ao aproximar-se deste cruzamento, o semáforo está vermelho mas o agente regulador de trânsito faz sinal para avançar. O que deve fazer?",
+        vocab: [
+          ["prevalecem", "tienen prioridad / mandan por encima de"],
+          ["agente regulador", "agente de policía (PSP/GNR)"]
+        ],
+        options: [
+          "Parar, porque a luz vermelha do semáforo prevalece sobre tudo.",
+          "Avançar com precaução, pois as ordens dos agentes prevalecem sobre as prescrições da sinalização.",
+          "Avançar apenas se não vierem veículos pela direita."
+        ],
+        correct: 1,
+        trap: "Ver un semáforo en rojo asusta y hace dudar. La jerarquía del Código da Estrada es: 1.º Órdenes del agente → 2.º Señalización temporal → 3.º Semáforos → 4.º Señales verticales → 5.º Marcas viales → 6.º Reglas generales.",
+        rule: "Art. 7.º: Las órdenes de los agentes reguladores del tránsito prevalecen sobre cualquier semáforo, señal o regla.",
+        svg: svgWrap(`
+          <rect width="520" height="310" fill="#cbd5e1"/>
+          <rect x="200" y="0" width="120" height="310" fill="#334155"/>
+          <rect x="0" y="95" width="520" height="120" fill="#334155"/>
+          <rect x="338" y="195" width="24" height="58" rx="5" fill="#0f172a"/>
+          <circle cx="350" cy="208" r="7" fill="#ef4444"/>
+          ${drawCar(290, 260, 0, "#2563eb", "EU")}
+          <!-- Police officer waving forward -->
+          <circle cx="260" cy="155" r="11" fill="#1e3a8a" stroke="#fff" stroke-width="2"/>
+          <line x1="260" y1="155" x2="295" y2="140" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>
+          <text x="260" y="135" text-anchor="middle" fill="#fde047" font-size="11" font-weight="800">PSP: AVANÇAR ↑</text>
+        `)
+      },
+      {
+        id: 24,
+        category: "Prioridades",
+        trapType: "Sinal B1 (Cedência de passagem) vs B2 (STOP)",
+        question: "Ao aproximar-se deste sinal triangular (B1), tem visibilidade total e não se aproxima nenhum veículo na via transversal. É obrigado a imobilizar completamente o veículo?",
+        vocab: [
+          ["via transversal", "calle que cruza"],
+          ["imobilizar completamente", "detener a cero el vehículo"]
+        ],
+        options: [
+          "Sim, a paragem é sempre obrigatória tal como no sinal de STOP.",
+          "Não; no sinal B1 apenas deve abrandar e só é obrigatório parar se for necessário ceder a passagem.",
+          "Sim, durante pelo menos 3 segundos."
+        ],
+        correct: 1,
+        trap: "Se confunde B1 (triángulo invertido = ceder el paso) con B2 (octógono STOP = parada obligatoria SIEMPRE, venga alguien o no). En B1 solo paras si viene alguien!",
+        rule: "RST Señales B1 y B2: B1 (Cedência de passagem) obliga a ceder el paso reduciendo la marcha y parando solo si hace falta; B2 (STOP) obliga SIEMPRE a detenerse completamente.",
+        svg: svgWrap(`
+          <rect width="520" height="310" fill="#bbf7d0"/>
+          <rect x="200" y="0" width="120" height="310" fill="#334155"/>
+          <rect x="0" y="95" width="520" height="120" fill="#334155"/>
+          <!-- Yield line dashed triangles -->
+          <line x1="262" y1="215" x2="318" y2="215" stroke="#fff" stroke-width="4" stroke-dasharray="6 6"/>
+          <!-- B1 Sign -->
+          <g transform="translate(365,245)">
+            <polygon points="-28,-22 28,-22 0,26" fill="#fff" stroke="#dc2626" stroke-width="7" stroke-linejoin="round"/>
+          </g>
+          <text x="365" y="292" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="800">Sinal B1 — Visibilidade total</text>
+          ${drawCar(290, 265, 0, "#2563eb", "EU")}
+        `)
+      },
+      {
+        id: 25,
+        category: "Velocidades & Luzes",
+        trapType: "Sinal de entrada de localidade sem edifícios à vista",
+        question: "Apesar de não existirem casas visíveis junto à estrada, a partir deste sinal qual é o limite máximo de velocidade para um automóvel ligeiro?",
+        vocab: [
+          ["localidade", "zona urbana / pueblo"],
+          ["edifícios próximos", "casas o edificios cerca"]
+        ],
+        options: [
+          "90 km/h, até começar a zona com casas.",
+          "50 km/h, porque o sinal indica o início de uma localidade.",
+          "70 km/h."
+        ],
+        correct: 1,
+        trap: "En las fotos del IMT ponen la placa blanca de 'Localidade' en medio de un descampado sin edificios para hacerte dudar. La regla de 50 km/h empieza exactamente en el sinal de entrada de localidade (N1a), haya o no casas.",
+        rule: "Art. 27.º + RST N1a: El límite de 50 km/h rige desde la señal de entrada de localidade hasta la señal de saída de localidade (con barra roja diagonal).",
+        svg: svgWrap(`
+          <rect width="520" height="310" fill="#bae6fd"/>
+          <rect x="0" y="170" width="520" height="140" fill="#86efac"/>
+          <polygon points="180,310 245,170 275,170 340,310" fill="#334155"/>
+          <line x1="260" y1="170" x2="260" y2="310" stroke="#fff" stroke-width="2" stroke-dasharray="8 8"/>
+          <line x1="360" y1="135" x2="360" y2="215" stroke="#475569" stroke-width="5"/>
+          <rect x="305" y="95" width="110" height="44" rx="4" fill="#fff" stroke="#0f172a" stroke-width="3"/>
+          <text x="360" y="123" text-anchor="middle" fill="#0f172a" font-size="18" font-weight="900">SINTRA</text>
+          <text x="150" y="145" fill="#15803d" font-size="12" font-weight="800">🌾 Campo aberto (sem casas)</text>
+        `)
+      },
+      {
+        id: 26,
+        category: "Ultrapassagens",
+        trapType: "Circular pela via do meio em autoestrada (Art. 13.º)",
+        question: "Numa autoestrada com três vias de trânsito no mesmo sentido e sem outros veículos à direita, pode o condutor circular continuamente na via central?",
+        vocab: [
+          ["via central", "carril del medio"],
+          ["continuamente", "de forma permanente"],
+          ["mais à direita", "el carril más a la derecha"]
+        ],
+        options: [
+          "Sim, porque a via da direita destina-se apenas a veículos pesados e lentos.",
+          "Não; deve utilizar a via mais à direita, usando as restantes apenas para ultrapassar ou mudar de direção.",
+          "Sim, sempre que circule a mais de 100 km/h."
+        ],
+        correct: 1,
+        trap: "El mito urbano de 'el carril derecho es para camiones' hace suspender exámenes. En Portugal es obligatorio circular por el carril MÁS A LA DERECHA (Art. 13.º).",
+        rule: "Art. 13.º: El tránsito de vehículos debe hacerse por el lado derecho de la calzada; en autopistas con varios carriles se circula por el más derecho, usando los demás solo para adelantar o cambiar de dirección.",
+        svg: svgWrap(`
+          <rect width="520" height="310" fill="#cbd5e1"/>
+          <rect x="95" y="0" width="330" height="310" fill="#334155"/>
+          <line x1="205" y1="0" x2="205" y2="310" stroke="#fff" stroke-width="2" stroke-dasharray="12 10"/>
+          <line x1="315" y1="0" x2="315" y2="310" stroke="#fff" stroke-width="2" stroke-dasharray="12 10"/>
+          ${drawCar(260, 165, 0, "#dc2626", "?")}
+          <text x="370" y="165" text-anchor="middle" fill="#86efac" font-size="13" font-weight="800">Via direita LIVRE</text>
+        `)
+      },
+      {
+        id: 27,
+        category: "Paragem & Estacionamento",
+        trapType: "Distância à paragem de autocarro (Art. 49.º)",
+        question: "Numa rua sem marcação amarela no pavimento, pode estacionar 15 metros atrás (antes) do sinal de paragem de autocarro?",
+        vocab: [
+          ["marcação no pavimento", "pintura amarilla en el suelo"],
+          ["paragem de autocarro", "parada de autobús"],
+          ["para trás / para a frente", "antes / después del poste de parada"]
+        ],
+        options: [
+          "Sim, porque não existe linha amarela em ziguezague no chão.",
+          "Não; sem marcação é proibido parar ou estacionar a menos de 25 m para trás e 5 m para a frente da paragem.",
+          "Sim, o limite é apenas 5 metros para cada lado."
+        ],
+        correct: 1,
+        trap: "Que no haya pintura amarilla en el suelo NO significa que puedas parar ahí! Y ojo con los números: 25 m para trás (para que el bus pueda acercarse) y 5 m para a frente (o 6 m para trás si es tranvía sobre raíles).",
+        rule: "Art. 49.º n.º 1 e): Prohibido parar o estacionar a < 25 m hacia atrás y < 5 m hacia delante de las paradas de transporte colectivo (o < 6 m atrás si circulan sobre raíles).",
+        svg: svgWrap(`
+          <rect width="520" height="310" fill="#e2e8f0"/>
+          <rect x="0" y="140" width="520" height="140" fill="#334155"/>
+          <rect x="0" y="115" width="520" height="25" fill="#94a3b8"/>
+          <line x1="395" y1="65" x2="395" y2="128" stroke="#475569" stroke-width="5"/>
+          <rect x="372" y="38" width="46" height="30" rx="4" fill="#0284c7"/>
+          <text x="395" y="58" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">BUS</text>
+          ${drawCar(175, 225, 90, "#dc2626", "EU")}
+          <line x1="201" y1="225" x2="395" y2="225" stroke="#fde047" stroke-width="3"/>
+          <text x="298" y="216" text-anchor="middle" fill="#fde047" font-size="13" font-weight="800">15 m antes do sinal</text>
+        `)
+      },
+      {
+        id: 28,
+        category: "Velocidades & Luzes",
+        trapType: "Distância de reação vs Distância de travagem com chuva",
+        question: "Ao conduzir sobre piso molhado pela chuva, como variam a distância de reação e a distância de travagem (mantendo a mesma velocidade)?",
+        vocab: [
+          ["piso molhado", "calzada mojada"],
+          ["distância de reação", "lo que recorres mientras tu cerebro reacciona"],
+          ["distância de travagem", "lo que recorres desde que pisas el freno hasta parar"]
+        ],
+        options: [
+          "Aumentam ambas: tanto a distância de reação como a de travagem.",
+          "A distância de reação mantém-se igual; a distância de travagem aumenta (e por isso aumenta a distância de paragem).",
+          "Diminui a distância de reação e aumenta a de travagem."
+        ],
+        correct: 1,
+        trap: "Pregunta trampa clásica de física vial: la lluvia empeora el agarre del neumático, así que aumenta la DISTÂNCIA DE TRAVAGEM (frenado), NO tu tiempo de reacción (que depende del cansancio, alcohol, edad o distracción del conductor).",
+        rule: "Distância de paragem = Distância de reação (depende del conductor y velocidad) + Distância de travagem (depende de vía, clima, neumáticos, frenos y velocidad).",
+        svg: svgWrap(`
+          <rect width="520" height="310" fill="#94a3b8"/>
+          <rect x="0" y="180" width="520" height="130" fill="#1e293b"/>
+          <text x="120" y="55" fill="#0f172a" font-size="18" font-weight="800">🌧️ Chuva / Piso molhado</text>
+          ${drawCar(115, 225, 90, "#2563eb", "EU")}
+          <line x1="145" y1="225" x2="255" y2="225" stroke="#38bdf8" stroke-width="6"/>
+          <line x1="255" y1="225" x2="465" y2="225" stroke="#ef4444" stroke-width="6"/>
+          <text x="200" y="208" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="800">Reação</text>
+          <text x="360" y="208" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="800">Travagem</text>
+        `)
+      },
+      {
+        id: 29,
+        category: "Motos",
+        trapType: "Luzes de cruzamento (médios) de dia nos motociclos",
+        question: "Durante o dia, com sol e visibilidade perfeita, o condutor deste motociclo é obrigado a circular com alguma luz acesa?",
+        vocab: [
+          ["luzes de cruzamento (médios)", "luces cortas / bajas"],
+          ["boa visibilidade", "buena visibilidad"]
+        ],
+        options: [
+          "Não, de dia e com boa visibilidade as luzes devem estar desligadas.",
+          "Sim, os motociclos e ciclomotores devem circular sempre com os médios acesos mesmo de dia.",
+          "Apenas em autoestradas e túneis."
+        ],
+        correct: 1,
+        trap: "Como en los coches antiguos sin luz diurna (DRL) no es obligatorio encender los médios a pleno sol fuera de túneles, muchos responden 'No'. Para motociclos y ciclomotores en Portugal es OBLIGATORIO siempre (médios delante + presença atrás).",
+        rule: "Código da Estrada (iluminación motociclos/ciclomotores): Obligatorio circular de día y de noche con luces de cruzamento (médios) encendidas.",
+        svg: svgWrap(`
+          <rect width="520" height="310" fill="#7dd3fc"/>
+          <circle cx="430" cy="65" r="32" fill="#fde047"/>
+          <rect x="0" y="185" width="520" height="125" fill="#334155"/>
+          <line x1="0" y1="248" x2="520" y2="248" stroke="#fff" stroke-width="2" stroke-dasharray="12 10"/>
+          ${drawMoto(220, 225, 90, "#dc2626")}
+          <polygon points="238,225 320,202 320,248" fill="rgba(254,240,138,0.55)"/>
+          <text x="175" y="70" fill="#0f172a" font-size="15" font-weight="800">☀️ Plena luz do dia</text>
+        `)
+      },
+      {
+        id: 30,
+        category: "Velocidades & Luzes",
+        trapType: "Automóvel ligeiro COM reboque em autoestrada (Art. 27.º)",
+        question: "Qual é a velocidade máxima instantânea permitida para este conjunto (automóvel ligeiro com reboque) na autoestrada?",
+        vocab: [
+          ["conjunto de veículos", "coche + remolque"],
+          ["reboque", "remolque / tráiler"]
+        ],
+        options: [
+          "120 km/h.",
+          "100 km/h.",
+          "80 km/h."
+        ],
+        correct: 1,
+        trap: "Ves la señal de Autoestrada y lees 'automóvel ligeiro', y marcas automáticamente 120 km/h. ¡Pero la imagen muestra un REBOQUE enganchado! Con remolque baja a 100 km/h en autoestrada (80 km/h en via reservada, 70 km/h fuera de localidad).",
+        rule: "Art. 27.º: Automóvel ligeiro COM reboque → Autoestrada: 100 km/h; Via reservada: 80 km/h; Restantes vías fuera de localidad: 70 km/h; Localidad: 50 km/h.",
+        svg: svgWrap(`
+          <rect width="520" height="310" fill="#cbd5e1"/>
+          <rect x="0" y="175" width="520" height="135" fill="#334155"/>
+          <line x1="0" y1="242" x2="520" y2="242" stroke="#fff" stroke-width="3" stroke-dasharray="14 10"/>
+          ${signBlueSquare(105, 85, `
+            <polygon points="-24,22 -10,-20 -4,-20 -12,22" fill="#fff"/>
+            <polygon points="24,22 10,-20 4,-20 12,22" fill="#fff"/>
+            <rect x="-26" y="-2" width="52" height="7" fill="#fff"/>
+          `)}
+          <text x="105" y="142" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="800">Autoestrada (H24)</text>
+          <!-- Trailer + Car -->
+          <rect x="195" y="256" width="54" height="30" rx="4" fill="#64748b" stroke="#0f172a" stroke-width="2"/>
+          <line x1="249" y1="271" x2="270" y2="271" stroke="#cbd5e1" stroke-width="4"/>
+          ${drawCar(298, 271, 90, "#2563eb", "EU")}
+          <text x="222" y="246" text-anchor="middle" fill="#fde047" font-size="11" font-weight="800">Reboque</text>
+        `)
+      },
+      {
+        id: 31,
+        category: "Ultrapassagens",
+        trapType: "Linha contínua (M1) + Velocípede (1,5 m) — Bom Condutor",
+        question: "Para ultrapassar este velocípede mantendo a distância lateral mínima de 1,5 metros, posso pisar ou transpor a linha longitudinal contínua (M1)?",
+        vocab: [
+          ["transpor", "cruzar al otro lado"],
+          ["pisar", "pisar la línea con la rueda"],
+          ["distância lateral", "distancia lateral"]
+        ],
+        options: [
+          "Sim, desde que tenha boa visibilidade e garanta 1,5 m ao velocípede.",
+          "Não; em Portugal é estritamente proibido pisar ou transpor a linha contínua, devendo aguardar atrás do velocípede.",
+          "Sim, se circular a menos de 50 km/h."
+        ],
+        correct: 1,
+        trap: "¡Rasteira brutal para hispanohablantes! En España SÍ se puede pisar línea continua para adelantar bicis, pero en Portugal está TERMINANTEMENTE PROHIBIDO (contraordenação muito grave, Art. 146.º). Si no cabes dejando 1,5 m sin pisarla, debes esperar.",
+        rule: "Art. 38.º + Art. 146.º o): Debes guardar 1,5 m al adelantar bicicletas Y NUNCA pisar o cruzar una linha contínua (M1).",
+        svg: svgWrap(`
+          <rect width="520" height="310" fill="#a7f3d0"/>
+          <rect x="0" y="95" width="520" height="120" fill="#334155"/>
+          <line x1="0" y1="155" x2="520" y2="155" stroke="#fff" stroke-width="5"/>
+          ${drawCar(155, 185, 90, "#2563eb", "EU")}
+          ${drawBike(335, 188, 90)}
+          <text x="260" y="72" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="800">Linha contínua (M1) — Estreita para 1,5 m</text>
+        `)
+      },
+      {
+        id: 32,
+        category: "Prioridades",
+        trapType: "Luz vermelha + Seta verde suplementar (Art. 70.º RST)",
+        question: "Perante este semáforo com luz principal vermelha e seta verde suplementar acesa para a direita, como deve proceder se quiser virar à direita?",
+        vocab: [
+          ["luz verde suplementar", "flecha verde adicional al lado del rojo"],
+          ["sentido indicado", "solo en la dirección de la flecha"]
+        ],
+        options: [
+          "Deve parar e aguardar que a luz principal passe a verde.",
+          "Pode avançar na direção da seta (direita), cedendo passagem aos peões e aos veículos que circulem com sinal verde.",
+          "Pode avançar com prioridade absoluta sobre todos os outros utentes."
+        ],
+        correct: 1,
+        trap: "Doble trampa clásica de Bom Condutor: NO te obliga a esperar el verde principal, pero TAMPOCO te da prioridad absoluta. Debes ceder paso a peatones y al tráfico transversal que tiene su luz verde.",
+        rule: "Art. 70.º RST: La seta verde adicional permite avanzar únicamente en el sentido de la flecha aunque el foco principal esté en rojo, pero cediendo siempre el paso a peatones y vehículos con verde.",
+        svg: svgWrap(`
+          <rect width="520" height="310" fill="#cbd5e1"/>
+          <rect x="200" y="0" width="120" height="310" fill="#334155"/>
+          <rect x="0" y="95" width="520" height="120" fill="#334155"/>
+          <!-- Traffic light with RED + Green Right Arrow -->
+          <rect x="336" y="185" width="24" height="58" rx="5" fill="#0f172a"/>
+          <circle cx="348" cy="198" r="7" fill="#ef4444"/>
+          <circle cx="348" cy="214" r="6" fill="#334155"/>
+          <circle cx="348" cy="230" r="6" fill="#334155"/>
+          <rect x="362" y="218" width="24" height="24" rx="4" fill="#0f172a"/>
+          <text x="374" y="235" text-anchor="middle" fill="#22c55e" font-size="16" font-weight="900">→</text>
+          ${drawCar(290, 255, 0, "#2563eb", "EU", false, true)}
+          ${drawCar(110, 185, 90, "#16a34a", "VERDE")}
+        `)
+      },
+      {
+        id: 33,
+        category: "Prioridades",
+        trapType: "Mudança de direção à esquerda vs Sentido contrário (Art. 35.º/44.º)",
+        question: "Neste cruzamento sem sinalização, pretende virar à esquerda. O veículo vermelho circula em sentido contrário e segue em frente. Quem deve ceder a passagem?",
+        vocab: [
+          ["em sentido contrário", "de frente (en sentido opuesto)"],
+          ["segue em frente", "sigue recto"],
+          ["dar a esquerda ao centro", "rodear el centro dejando el centro a tu izquierda"]
+        ],
+        options: [
+          "O veículo vermelho, porque ao virar eu fico à sua direita.",
+          "Eu devo ceder a passagem ao veículo vermelho que circula em sentido contrário.",
+          "Passa primeiro quem chegar ao meio do cruzamento."
+        ],
+        correct: 1,
+        trap: "Mucha gente aplica mal 'la derecha' pensando en cuando ya empezó a girar. Al cambiar de dirección a la izquierda, SIEMPRE debes ceder el paso a todos los vehículos que circulan en sentido contrario.",
+        rule: "Art. 35.º e Art. 44.º: Quien cambia de dirección a la izquierda debe ceder el paso a los vehículos que vengan en sentido contrario y, si ambas vías son de doble sentido, dar la izquierda al centro de la intersección.",
+        svg: svgWrap(`
+          <rect width="520" height="310" fill="#bbf7d0"/>
+          <rect x="200" y="0" width="120" height="310" fill="#334155"/>
+          <rect x="0" y="95" width="520" height="120" fill="#334155"/>
+          <line x1="260" y1="0" x2="260" y2="95" stroke="#fff" stroke-width="2" stroke-dasharray="8 6"/>
+          <line x1="260" y1="215" x2="260" y2="310" stroke="#fff" stroke-width="2" stroke-dasharray="8 6"/>
+          ${drawCar(285, 255, 0, "#2563eb", "EU", true, false)}
+          <path d="M 285 225 Q 275 130 130 130" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="6 4"/>
+          ${drawCar(235, 55, 180, "#dc2626", "")}
+          <path d="M 235 88 L 235 235" fill="none" stroke="#f87171" stroke-width="4" stroke-dasharray="6 4"/>
+        `)
+      },
+      {
+        id: 34,
+        category: "Ultrapassagens",
+        trapType: "Palabra 'SEMPRE' en curva de visibilidade reduzida (Art. 41.º)",
+        question: "É sempre proibido ultrapassar nas curvas de visibilidade reduzida?",
+        vocab: [
+          ["visibilidade reduzida", "curva ciega / sin visibilidad"],
+          ["faixa de rodagem", "calzada"]
+        ],
+        options: [
+          "Sim, a lei proíbe sempre a ultrapassagem em curvas sem visibilidade.",
+          "Não; é permitido se existirem duas ou mais vias de trânsito no mesmo sentido e não utilizar a parte destinada ao sentido contrário.",
+          "Sim, exceto para motociclos."
+        ],
+        correct: 1,
+        trap: "¡La palabra SEMPRE en el enunciado es la alarma roja del IMT! Aunque en general esté prohibido adelantar en curvas sin visibilidad, el Art. 41.º n.º 2 abre una excepción cuando hay 2+ carriles en tu mismo sentido.",
+        rule: "Art. 41.º n.º 1 y n.º 2: Se prohíbe adelantar en curvas de visibilidad reduzida, EXCEPTO si la calzada tiene ≥ 2 carriles en el mismo sentido y no invades el sentido contrario.",
+        svg: svgWrap(`
+          <rect width="520" height="310" fill="#a7f3d0"/>
+          <path d="M 70 300 Q 170 75 490 95" fill="none" stroke="#334155" stroke-width="110"/>
+          <path d="M 70 300 Q 170 75 490 95" fill="none" stroke="#fff" stroke-width="4"/>
+          <path d="M 100 310 Q 195 105 495 125" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="10 8"/>
+          ${drawCar(180, 210, 42, "#64748b")}
+          ${drawCar(145, 250, 42, "#2563eb", "EU")}
+          <text x="330" y="235" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="800">2 vias no mesmo sentido!</text>
+        `)
+      },
+      {
+        id: 35,
+        category: "Velocidades & Luzes",
+        trapType: "Cálculo IMT: Distância de reação (72 km/h) + Duplicar velocidade",
+        question: "Circulando a 72 km/h, com um tempo de reação de 1 segundo, quantos metros percorre antes de começar a travar? E se duplicar a velocidade, a distância de travagem...",
+        vocab: [
+          ["tempo de reação", "tiempo que tardas en pisar el freno"],
+          ["quadruplica", "se multiplica por 4 (2² = 4)"]
+        ],
+        options: [
+          "20 metros; e se duplicar a velocidade, a distância de travagem duplica.",
+          "20 metros; e se duplicar a velocidade, a distância de travagem quadruplica (4×).",
+          "72 metros; e se duplicar a velocidade, quadruplica."
+        ],
+        correct: 1,
+        trap: "Truco matemático real de Bom Condutor: 1) Para pasar km/h a m/s divides entre 3,6 (72 ÷ 3,6 = 20 m/s). 2) Si duplicas la velocidad, la distancia de reacción se duplica (×2), pero la de FRENADO (travagem) aumenta al cuadrado (×4)!",
+        rule: "Física vial IMT: m/s = km/h ÷ 3,6. Distância de travagem ∝ v² (si ×2 velocidad → ×4 travagem; si ×3 → ×9).",
+        svg: svgWrap(`
+          <rect width="520" height="310" fill="#e2e8f0"/>
+          <circle cx="155" cy="145" r="78" fill="#0f172a" stroke="#475569" stroke-width="6"/>
+          <text x="155" y="138" text-anchor="middle" fill="#38bdf8" font-size="28" font-weight="900">72</text>
+          <text x="155" y="164" text-anchor="middle" fill="#cbd5e1" font-size="13" font-weight="700">km/h</text>
+          <rect x="270" y="72" width="210" height="145" rx="12" fill="#fff" stroke="#0f4c81" stroke-width="2"/>
+          <text x="375" y="108" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="800">Tempo reação = 1 s</text>
+          <text x="375" y="138" text-anchor="middle" fill="#0f4c81" font-size="14" font-weight="800">72 ÷ 3,6 = ? m</text>
+          <text x="375" y="176" text-anchor="middle" fill="#b91c1c" font-size="12" font-weight="700">Se 2× velocidade → travagem ?</text>
+        `)
+      },
+      {
+        id: 36,
+        category: "Motos",
+        trapType: "Travagem em piso molhado no motociclo (Cat. A)",
+        question: "Ao conduzir um motociclo sobre piso molhado, deve utilizar-se preferencialmente apenas o travão traseiro para evitar bloquear a roda da frente?",
+        vocab: [
+          ["em detrimento de", "en lugar de / dejando de usar"],
+          ["travão dianteiro", "freno delantero"],
+          ["eficácia de travagem", "capacidad de frenado"]
+        ],
+        options: [
+          "Sim, em piso molhado o travão dianteiro não deve ser utilizado.",
+          "Não; a maior parte da eficácia de travagem reside no travão dianteiro, devendo usar-se ambos de forma suave e progressiva.",
+          "Sim, porque a roda traseira tem mais peso durante a travagem."
+        ],
+        correct: 1,
+        trap: "Pregunta específica muy fallada en Categoría A: el miedo intuitivo a bloquear la rueda delantera hace marcar A. En realidad, al frenar el peso se transfiere ADELANTE, así que el freno delantero hace ~70% del trabajo y usarlo solo atrás alarga la frenada o derrapa.",
+        rule: "Técnica de conducción de motociclos (Cat. A): Mayor eficacia = freno delantero por transferencia de carga. Usar ambos progresivamente, con suavidad sobre piso mojado.",
+        svg: svgWrap(`
+          <rect width="520" height="310" fill="#94a3b8"/>
+          <rect x="0" y="205" width="520" height="105" fill="#1e293b"/>
+          <g transform="translate(260,165)">
+            <circle cx="-58" cy="34" r="24" fill="none" stroke="#0f172a" stroke-width="8"/>
+            <circle cx="58" cy="34" r="24" fill="none" stroke="#0f172a" stroke-width="8"/>
+            <path d="M -58 34 L -15 -5 L 45 -5 L 58 34" fill="none" stroke="#dc2626" stroke-width="9" stroke-linejoin="round"/>
+            <path d="M -10 -35 L 65 -35" stroke="#fde047" stroke-width="4"/>
+            <polygon points="75,-35 62,-42 62,-28" fill="#fde047"/>
+          </g>
+          <text x="260" y="55" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="800">🌧️ Piso molhado — Transferência de peso para a frente →</text>
+        `)
+      }
+    ];
+
+    // =========================================================================
+    // 24 HIGH-YIELD FLASHCARDS (PT-PT <-> ES)
+    // =========================================================================
+    const VOCAB = [
+      { pt: "Faixa de rodagem", cat: "Vía", ex: "Circular o mais à direita possível da faixa de rodagem.", es: "La calzada completa (todas las vías/carriles juntos).", trap: "NO es un carril. Si la pregunta dice 'faixa de rodagem', habla de toda la superficie para vehículos." },
+      { pt: "Via de trânsito", cat: "Vía", ex: "Ocupar a via de trânsito mais à direita.", es: "Un carril (una sola fila de circulación).", trap: "Falso amigo total: en español 'vía' suena a calle entera, en Portugal es CARRIL." },
+      { pt: "Berma", cat: "Vía", ex: "É proibido circular ou estacionar na berma.", es: "Banquina / arcén lateral (fuera de la calzada).", trap: "No es la acera/vereda (esa es 'passeio')." },
+      { pt: "Passeio", cat: "Vía", ex: "Destinado exclusivamente ao trânsito de peões.", es: "Acera / vereda.", trap: "En español suena a paseo/bulevar; en el Código es simplemente la vereda." },
+      { pt: "Cruzamento de veículos", cat: "Maniobra", ex: "Na impossibilidade de cruzamento de veículos...", es: "Cruzarse de frente con otro vehículo que viene en sentido opuesto.", trap: "NO significa 'cruce de calles' (eso es 'cruzamento' a secas)." },
+      { pt: "Entroncamento", cat: "Vía", ex: "Proibido ultrapassar imediatamente antes de um entroncamento.", es: "Intersección en T o Y (una calle muere en otra).", trap: "Cruzamento = 4 brazos; Entroncamento = 3 brazos (T)." },
+      { pt: "Paragem", cat: "Maniobra", ex: "É permitida a paragem se o sinal for C15.", es: "Detención voluntaria breve (bajar/subir gente o carga) con el conductor listo para arrancar.", trap: "Frenar en semáforo o atasco NO es paragem." },
+      { pt: "Estacionamento", cat: "Maniobra", ex: "Estacionar a menos de 5 m antes da passadeira.", es: "Inmovilización voluntaria que no sea paragem (ej. dejas el auto o esperas largo rato).", trap: "Con señal C15 se prohíbe estacionar, pero sí puedes hacer paragem." },
+      { pt: "Ultrapassagem", cat: "Maniobra", ex: "A ultrapassagem faz-se, em regra, pela esquerda.", es: "Adelantamiento (rebasar a otro vehículo en tu mismo sentido).", trap: "En tráfico en filas paralelas, ir más rápido en la fila derecha NO es ultrapassagem." },
+      { pt: "Inversão do sentido de marcha", cat: "Maniobra", ex: "É proibida a inversão do sentido de marcha nas autoestradas.", es: "Giro en U / cambio de sentido (volver por donde viniste).", trap: "No confundir con 'mudança de direção' (doblar en una esquina)." },
+      { pt: "Abrandar", cat: "Acción", ex: "Deve abrandar a marcha ao aproximar-se da passadeira.", es: "Reducir la velocidad / aminorar la marcha.", trap: "No significa detenerse por completo (eso es 'imobilizar' o 'parar')." },
+      { pt: "Cedência de passagem", cat: "Prioridad", ex: "Sinal de cedência de passagem (triángulo invertido).", es: "Ceder el paso.", trap: "Sinal B1 = Ceder el paso (no obliga a detenerse si no viene nadie); B2 = STOP (parada obligatoria)." },
+      { pt: "Luzes de cruzamento (Médios)", cat: "Luces", ex: "Com nevoeiro devem usar-se as luzes de cruzamento.", es: "Luces bajas / cortas.", trap: "Se llaman 'de cruzamento' porque sirven para cruzarse sin encandilar." },
+      { pt: "Luzes de estrada (Máximos)", cat: "Luces", ex: "Proibido usar luzes de estrada ao cruzar com outro veículo.", es: "Luces altas / largas.", trap: "¡Falso amigo! 'Estrada' significa carretera, pero las 'luzes de estrada' son las ALTAS." },
+      { pt: "Luzes de presença (Mínimos)", cat: "Luces", ex: "Não é permitido circular apenas com luzes de presença de noite.", es: "Luces de posición.", trap: "Nunca sirven para iluminar al circular de noche (salvo vía muy iluminada? No, en Portugal siempre médios de noche)." },
+      { pt: "Quatro piscas / Avisadoras de perigo", cat: "Luces", ex: "Ligar as luzes avisadoras de perigo em caso de avaria.", es: "Balizas / luces de emergencia.", trap: "Encender balizas NO te autoriza a parar en doble fila o sobre una passadeira." },
+      { pt: "Pisca / Indicador de mudança de direção", cat: "Luces", ex: "Assinalou com o pisca para a esquerda.", es: "Luz de giro / guiño / intermitente.", trap: "Si ves el pisca izquierdo encendido en el auto de adelante, mira si puedes pasar por la derecha." },
+      { pt: "Velocípede", cat: "Vehículo", ex: "Os velocípedes têm prioridade pela direita.", es: "Bicicleta (incluye eléctricas asistidas legales).", trap: "Aplica regla de la derecha igual que un coche (a diferencia de tracción animal)." },
+      { pt: "Recém-encartado", cat: "Conductor", ex: "Taxa máxima para recém-encartado é inferior a 0,2 g/l.", es: "Conductor novato en régimen probatorio (primeros 3 años).", trap: "Mismos límites de velocidad (120 en autoestrada), pero alcohol 0,2 g/l." },
+      { pt: "Raia oblíqua", cat: "Vía", ex: "É proibido circular sobre uma raia oblíqua.", es: "Cebreado (rayas diagonales blancas pintadas en el suelo).", trap: "Prohibido circular, parar y estacionar sobre ella." },
+      { pt: "Deve vs Pode", cat: "Trampa", ex: "O condutor PODE vs DEVE ultrapassar pela direita.", es: "DEVE = obligatorio / PODE = permitido (opcional).", trap: "Cambiar 'pode' por 'deve' (o al revés) convierte una frase verdadera en falsa." },
+      { pt: "Sempre / Nunca / Apenas", cat: "Trampa", ex: "A ultrapassagem faz-se SEMPRE pela esquerda.", es: "Siempre / Nunca / Únicamente.", trap: "En el Código da Estrada casi todo tiene excepciones; desconfía de los absolutos." },
+      { pt: "Salvo / Exceto / Sem prejuízo de", cat: "Trampa", ex: "Proibido ultrapassar, salvo velocípedes.", es: "Excepto / a menos que.", trap: "Fíjate bien porque invierte el final de la frase." },
+      { pt: "Ainda que / Mesmo que", cat: "Trampa", ex: "Deve ceder passagem, ainda que venha pela direita.", es: "Aunque / incluso si.", trap: "Introduce la excepción que gana a la regla general." },
+      { pt: "Autoestrada", cat: "Vía", ex: "Na autoestrada é interdito inverter o sentido de marcha.", es: "Autopista (vía de alta velocidad con calzadas separadas, sinal H24).", trap: "Mínimo 50 km/h y máximo 120 km/h (100 km/h com reboque). Interdito a ciclomotores, velocípedes e peões." },
+      { pt: "Interdito / Trânsito interdito", cat: "Trampa", ex: "Acesso interdito a automóveis pesados e ciclomotores.", es: "Prohibido / vedado el paso.", trap: "En los enunciados del IMT usan 'interdito' y 'proibido' indistintamente (sinais C)." },
+      { pt: "Via pública", cat: "Vía", ex: "Via de comunicação terrestre afeta ao trânsito público.", es: "Toda la calle o carretera pública (incluye faixa de rodagem, bermas e passeios).", trap: "No confundir: Via pública (todo) > Faixa de rodagem (calzada) > Via de trânsito (carril)." },
+      { pt: "Via reservada a automóveis e motociclos", cat: "Vía", ex: "Sinal H25 — Via reservada (vía rápida).", es: "Vía rápida exclusiva para coches y motos (>50cc).", trap: "El límite es 100 km/h (NO 120 km/h como la autoestrada!)." },
+      { pt: "Dentro das localidades (Meio urbano)", cat: "Vía", ex: "Dentro das localidades o limite geral é 50 km/h.", es: "Zona urbana / dentro de ciudad o pueblo (desde sinal N1a).", trap: "Aplica aunque en la foto no se vean casas todavía si ya pasaste el cartel blanco de localidade." },
+      { pt: "Lancil (lancil rebaixado)", cat: "Vía", ex: "É proibido estacionar junto a um lancil rebaixado.", es: "Cordón / bordillo de la acera (rebajado en salidas de garaje).", trap: "Si ves un lancil rebaixado en la imagen, indica acceso a garaje o paso de peatones." },
+      { pt: "Hemi-faixa / Eixo da faixa de rodagem", cat: "Vía", ex: "Não pode invadir a hemi-faixa de sentido contrário.", es: "La mitad de la calzada de cada sentido / el eje central que separa los sentidos.", trap: "Clave en preguntas de curva sem visibilidade e mudança de direção à esquerda." },
+      { pt: "Marcha atrás", cat: "Maniobra", ex: "Em via estreita de forte inclinação, qual veículo faz marcha atrás?", es: "Dar marcha atrás / recuar.", trap: "Trampa famosa: quien baixa cede a passagem, pero quien SOBE hace marcha atrás (igual categoría y distancia)." },
+      { pt: "Reboque / Conjunto de veículos", cat: "Vehículo", ex: "Automóvel ligeiro com reboque na autoestrada.", es: "Remolque / vehículo tractor + remolque.", trap: "Enganchar un reboque baja el límite a 100 km/h en autoestrada y 80 km/h en via reservada." },
+      { pt: "Contraordenação (Leve / Grave / Muito grave)", cat: "Sanción", ex: "Pisar uma linha contínua é contraordenação muito grave.", es: "Infracción administrativa de tráfico.", trap: "Si eres recém-encartado: 1 muito grave o 2 graves = cassação (pérdida de carta)." },
+      { pt: "Coima vs Inibição de conduzir vs Cassação", cat: "Sanción", ex: "Sancionado com coima e sanção acessória de inibição de conduzir.", es: "Coima = multa en € | Inibição = suspensión temporal | Cassação = anulación total del carnet.", trap: "'Multa' en Portugal se dice 'coima' en infracciones administrativas." },
+      { pt: "Velocidade instantânea vs moderada", cat: "Acción", ex: "Qual a velocidade máxima instantânea neste local?", es: "Instantânea = límite numérico en cualquier momento | Moderada = adaptada para parar no espaço visível.", trap: "Ante passadeiras, escolas ou nevoeiro, exigen 'velocidade especialmente moderada'." }
+    ];
+
+    // =========================================================================
+    // STATE & PERSISTENCE
+    // =========================================================================
+    function safeGetJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+    function safeSetJSON(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {}
+    }
+
+    const savedProgress = safeGetJSON("imt_progress_v1", null);
+    const validIndices = (arr) => Array.isArray(arr) && arr.length > 0 && arr.every(i => Number.isInteger(i) && i >= 0 && i < QUESTIONS.length);
+
+    const state = {
+      activeTab: "quiz",
+      catFilter: savedProgress && typeof savedProgress.catFilter === "string" ? savedProgress.catFilter : "Todos",
+      examMode: false,
+      filteredIndices: savedProgress && validIndices(savedProgress.filteredIndices) ? savedProgress.filteredIndices : QUESTIONS.map((_, i) => i),
+      pos: savedProgress && Number.isInteger(savedProgress.pos) ? Math.max(0, Math.min(savedProgress.pos, (savedProgress.filteredIndices || QUESTIONS).length)) : 0,
+      answers: savedProgress && savedProgress.answers && typeof savedProgress.answers === "object" ? savedProgress.answers : {},
+      runLabel: savedProgress && savedProgress.runLabel ? savedProgress.runLabel : "Tanda completa (36)",
+      sessionSaved: Boolean(savedProgress && savedProgress.sessionSaved),
+      mastered: safeGetJSON("imt_mastered", []),
+      history: safeGetJSON("imt_history_v1", []),
+      mistakes: safeGetJSON("imt_mistakes_v1", {}), // { [qId]: { count, lastChosen, lastDate } }
+      vocabCat: "Todos",
+      vocabQuery: "",
+      timerSeconds: 30 * 60,
+      timerInterval: null
+    };
+
+    function saveProgress() {
+      safeSetJSON("imt_progress_v1", {
+        catFilter: state.catFilter,
+        filteredIndices: state.filteredIndices,
+        pos: state.pos,
+        answers: state.answers,
+        runLabel: state.runLabel,
+        sessionSaved: state.sessionSaved
+      });
+    }
+
+    function recordMistake(qId, chosenIdx) {
+      const prev = state.mistakes[qId] || { count: 0 };
+      state.mistakes[qId] = {
+        count: prev.count + 1,
+        lastChosen: chosenIdx,
+        lastDate: new Date().toLocaleString()
+      };
+      safeSetJSON("imt_mistakes_v1", state.mistakes);
+    }
+
+    function recordTestRun(label, correct, total, pct, passed) {
+      state.history.unshift({
+        id: Date.now(),
+        date: new Date().toLocaleString(),
+        label,
+        correct,
+        total,
+        pct,
+        passed
+      });
+      if (state.history.length > 100) state.history = state.history.slice(0, 100);
+      safeSetJSON("imt_history_v1", state.history);
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function startTimer() {
+      stopTimer();
+      state.timerSeconds = 30 * 60;
+      const badge = document.getElementById("stat-timer");
+      badge.style.display = "inline-block";
+      badge.textContent = `⏱️ ${formatTime(state.timerSeconds)}`;
+      state.timerInterval = setInterval(() => {
+        if (state.timerSeconds > 0) {
+          state.timerSeconds--;
+          badge.textContent = `⏱️ ${formatTime(state.timerSeconds)}`;
+        } else {
+          stopTimer();
+          badge.textContent = "⏱️ 00:00 (Tiempo)";
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    function updateHeaderStats() {
+      const answeredIds = Object.keys(state.answers);
+      const correctCount = answeredIds.filter(id => {
+        const q = QUESTIONS.find(x => x.id === Number(id));
+        return q && state.answers[id] === q.correct;
+      }).length;
+      document.getElementById("stat-score").textContent = `Aciertos: ${correctCount} / ${answeredIds.length}`;
+      document.getElementById("stat-runs").textContent = `Tests: ${state.history.length}`;
+      document.getElementById("stat-mastered").textContent = `Términos dominados: ${state.mastered.length} / ${VOCAB.length}`;
+      const errCount = Object.keys(state.mistakes).length;
+      document.getElementById("tab-history-btn").textContent = `4. Historial & Mis Errores (${errCount})`;
+    }
+
+    // =========================================================================
+    // TABS
+    // =========================================================================
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `tab-${tabName}`));
+      if (tabName === "history") renderHistoryTab();
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    // =========================================================================
+    // QUIZ RENDERING
+    // =========================================================================
+    const categories = ["Todos", ...new Set(QUESTIONS.map(q => q.category))];
+    const catFiltersEl = document.getElementById("cat-filters");
+
+    function renderCatFilters() {
+      catFiltersEl.innerHTML = "";
+      categories.forEach(cat => {
+        const count = cat === "Todos" ? QUESTIONS.length : QUESTIONS.filter(q => q.category === cat).length;
+        const b = document.createElement("button");
+        b.className = `chip ${state.catFilter === cat ? "active" : ""}`;
+        b.textContent = `${cat} (${count})`;
+        b.onclick = () => {
+          state.catFilter = cat;
+          state.filteredIndices = QUESTIONS
+            .map((q, idx) => (cat === "Todos" || q.category === cat ? idx : -1))
+            .filter(idx => idx !== -1);
+          state.answers = {};
+          state.pos = 0;
+          state.runLabel = cat === "Todos" ? `Tanda completa (${state.filteredIndices.length})` : `Tema: ${cat}`;
+          state.sessionSaved = false;
+          saveProgress();
+          updateHeaderStats();
+          renderCatFilters();
+          renderQuestion();
+        };
+        catFiltersEl.appendChild(b);
+      });
+    }
+
+    document.getElementById("sim30-btn").addEventListener("click", () => {
+      state.catFilter = "Todos";
+      const all = QUESTIONS.map((_, idx) => idx);
+      for (let i = all.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [all[i], all[j]] = [all[j], all[i]];
+      }
+      state.filteredIndices = all.slice(0, 30);
+      state.answers = {};
+      state.pos = 0;
+      state.runLabel = "Simulado 30 (IMT)";
+      state.sessionSaved = false;
+      saveProgress();
+      renderCatFilters();
+      updateHeaderStats();
+      if (state.examMode) startTimer();
+      renderQuestion();
+    });
+
+    document.getElementById("shuffle-btn").addEventListener("click", () => {
+      for (let i = state.filteredIndices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [state.filteredIndices[i], state.filteredIndices[j]] = [state.filteredIndices[j], state.filteredIndices[i]];
+      }
+      state.pos = 0;
+      saveProgress();
+      renderQuestion();
+    });
+
+    document.getElementById("mode-toggle").addEventListener("click", (e) => {
+      state.examMode = !state.examMode;
+      e.target.textContent = `Modo Examen Real (30 min): ${state.examMode ? "ON" : "OFF"}`;
+      e.target.classList.toggle("active", state.examMode);
+      const badge = document.getElementById("stat-timer");
+      if (state.examMode) {
+        startTimer();
+      } else {
+        stopTimer();
+        badge.style.display = "none";
+      }
+      renderQuestion();
+    });
+
+    document.getElementById("reset-quiz-btn").addEventListener("click", () => {
+      state.answers = {};
+      state.pos = 0;
+      state.sessionSaved = false;
+      saveProgress();
+      if (state.examMode) startTimer();
+      updateHeaderStats();
+      renderQuestion();
+    });
+
+    function renderQuestion() {
+      const container = document.getElementById("quiz-body");
+      if (state.pos >= state.filteredIndices.length) {
+        renderSummary(container);
+        return;
+      }
+
+      const q = QUESTIONS[state.filteredIndices[state.pos]];
+      const chosen = state.answers[q.id];
+      const isAnswered = chosen !== undefined;
+      const letters = ["A", "B", "C"];
+
+      const vocabItems = q.vocab
+        .map(([pt, es]) => `<li><strong>${pt}</strong> → ${es}</li>`)
+        .join("");
+
+      container.innerHTML = `
+        <div class="quiz-grid">
+          <div class="scene-box">
+            ${q.svg}
+            <div class="scene-caption">
+              <span>Pregunta ${state.pos + 1} de ${state.filteredIndices.length}</span>
+              <span>Simulación visual IMT</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="q-meta">
+              <span class="tag-cat">${q.category}</span>
+              <span class="tag-trap">🎯 ${q.trapType}</span>
+            </div>
+            <div class="q-text">${q.question}</div>
+
+            ${!state.examMode ? `
+              <button class="vocab-toggle" id="toggle-vocab">💡 Ver pistas de vocabulario (PT → ES)</button>
+              <div class="vocab-box" id="vocab-drawer">
+                <strong>Palabras clave de esta pregunta:</strong>
+                <ul>${vocabItems}</ul>
+              </div>
+            ` : ""}
+
+            <div class="options">
+              ${q.options.map((opt, idx) => {
+                let cls = "opt-btn";
+                if (isAnswered) {
+                  if (idx === q.correct) cls += " correct";
+                  else if (idx === chosen) cls += " wrong";
+                }
+                return `
+                  <button class="${cls}" data-idx="${idx}" ${isAnswered ? "disabled" : ""}>
+                    <span class="opt-letter">${letters[idx]}</span>
+                    <span>${opt}</span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+
+            <div class="feedback ${isAnswered ? `show ${chosen === q.correct ? "ok" : "bad"}` : ""}">
+              ${isAnswered ? `
+                <h4>${chosen === q.correct ? "✅ ¡Correcto! No caíste en la trampa." : "❌ Caíste en la trampa."}</h4>
+                <div class="trap-highlight"><strong>⚠️ Dónde estaba la trampa:</strong> ${q.trap}</div>
+                <p><strong>📘 Regla oficial:</strong> ${q.rule}</p>
+              ` : ""}
+            </div>
+
+            <div class="nav-actions">
+              <button class="btn btn-secondary" id="prev-q" ${state.pos === 0 ? "disabled" : ""}>← Anterior</button>
+              <button class="btn btn-primary" id="next-q">${state.pos === state.filteredIndices.length - 1 ? "Ver resultado final →" : "Siguiente →"}</button>
+            </div>
+
+            <div class="q-map">
+              ${state.filteredIndices.map((qIdx, i) => {
+                const item = QUESTIONS[qIdx];
+                const ans = state.answers[item.id];
+                let dotCls = "q-dot";
+                if (i === state.pos) dotCls += " current";
+                if (ans !== undefined) dotCls += ans === item.correct ? " ok" : " bad";
+                return `<button class="${dotCls}" data-jump="${i}">${i + 1}</button>`;
+              }).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll(".q-dot").forEach(dot => {
+        dot.onclick = () => {
+          state.pos = Number(dot.dataset.jump);
+          saveProgress();
+          renderQuestion();
+        };
+      });
+
+      const vBtn = document.getElementById("toggle-vocab");
+      if (vBtn) {
+        vBtn.onclick = () => document.getElementById("vocab-drawer").classList.toggle("open");
+      }
+
+      container.querySelectorAll(".opt-btn").forEach(btn => {
+        btn.onclick = () => {
+          const chosenIdx = Number(btn.dataset.idx);
+          state.answers[q.id] = chosenIdx;
+          if (chosenIdx !== q.correct) {
+            recordMistake(q.id, chosenIdx);
+          }
+          saveProgress();
+          updateHeaderStats();
+          renderQuestion();
+        };
+      });
+
+      document.getElementById("prev-q").onclick = () => {
+        if (state.pos > 0) {
+          state.pos--;
+          saveProgress();
+          renderQuestion();
+        }
+      };
+      document.getElementById("next-q").onclick = () => {
+        state.pos++;
+        saveProgress();
+        renderQuestion();
+      };
+    }
+
+    function renderSummary(container) {
+      const subset = state.filteredIndices.map(i => QUESTIONS[i]);
+      const answered = subset.filter(q => state.answers[q.id] !== undefined);
+      const correct = subset.filter(q => state.answers[q.id] === q.correct);
+      const wrong = subset.filter(q => state.answers[q.id] !== undefined && state.answers[q.id] !== q.correct);
+      const pct = subset.length ? Math.round((correct.length / subset.length) * 100) : 0;
+      const passed = pct >= 90 && answered.length === subset.length;
+
+      if (!state.sessionSaved && answered.length > 0) {
+        recordTestRun(state.runLabel, correct.length, subset.length, pct, passed);
+        state.sessionSaved = true;
+        saveProgress();
+        updateHeaderStats();
+      }
+
+      container.innerHTML = `
+        <div class="summary-box">
+          <div style="font-size:0.95rem; font-weight:700; color:var(--muted);">Resultado de la tanda (${state.runLabel})</div>
+          <div class="score-big" style="color:${passed ? "var(--ok)" : "var(--warn)"}">${correct.length} / ${subset.length} (${pct}%)</div>
+          <p style="max-width:560px; margin:0 auto 10px;">
+            ${passed
+              ? "🎉 ¡Nivel de aprobado IMT! Superaste el umbral del 90% (máximo 10% de error en examen real)."
+              : "💪 Estás entrenando el ojo. En el IMT necesitas al menos 90% (máx. 3 errores de 30 en Cat. B)."}
+          </p>
+          <p style="font-size:0.85rem; color:var(--muted); margin:0 auto 16px;">✅ Intento guardado en tu historial (Total realizados: <strong>${state.history.length}</strong>).</p>
+          <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+            ${wrong.length ? `<button class="btn btn-primary" id="retry-wrong">Repasar solo las ${wrong.length} falladas</button>` : ""}
+            <button class="btn btn-secondary" id="restart-all">Volver a empezar tanda</button>
+            <button class="btn btn-secondary" id="goto-history">Ver historial y errores →</button>
+          </div>
+        </div>
+      `;
+
+      const retryBtn = document.getElementById("retry-wrong");
+      if (retryBtn) {
+        retryBtn.onclick = () => {
+          state.filteredIndices = wrong.map(w => QUESTIONS.findIndex(q => q.id === w.id));
+          wrong.forEach(w => delete state.answers[w.id]);
+          state.pos = 0;
+          state.runLabel = `Repaso de fallos (${state.filteredIndices.length})`;
+          state.sessionSaved = false;
+          saveProgress();
+          updateHeaderStats();
+          renderQuestion();
+        };
+      }
+      document.getElementById("restart-all").onclick = () => {
+        subset.forEach(q => delete state.answers[q.id]);
+        state.pos = 0;
+        state.sessionSaved = false;
+        saveProgress();
+        updateHeaderStats();
+        renderQuestion();
+      };
+      document.getElementById("goto-history").onclick = () => switchTab("history");
+    }
+
+    // =========================================================================
+    // HISTORIAL & REGISTRO DE ERRORES
+    // =========================================================================
+    function renderHistoryTab() {
+      const totalRuns = state.history.length;
+      const passedRuns = state.history.filter(h => h.passed).length;
+      const avgPct = totalRuns ? Math.round(state.history.reduce((s, h) => s + h.pct, 0) / totalRuns) : 0;
+      const mistakeEntries = Object.entries(state.mistakes).sort((a, b) => b[1].count - a[1].count);
+
+      document.getElementById("practice-mistakes-btn").textContent = `🔁 Practicar mis errores (${mistakeEntries.length})`;
+      document.getElementById("practice-mistakes-btn").disabled = mistakeEntries.length === 0;
+
+      document.getElementById("history-kpis").innerHTML = `
+        <div class="card" style="margin:0; padding:12px;">
+          <div style="font-size:0.8rem; color:var(--muted);">Tests completados</div>
+          <div style="font-size:1.5rem; font-weight:800; color:var(--primary);">${totalRuns}</div>
+        </div>
+        <div class="card" style="margin:0; padding:12px;">
+          <div style="font-size:0.8rem; color:var(--muted);">Aprobados (≥90%)</div>
+          <div style="font-size:1.5rem; font-weight:800; color:var(--ok);">${passedRuns}</div>
+        </div>
+        <div class="card" style="margin:0; padding:12px;">
+          <div style="font-size:0.8rem; color:var(--muted);">Promedio histórico</div>
+          <div style="font-size:1.5rem; font-weight:800;">${avgPct}%</div>
+        </div>
+        <div class="card" style="margin:0; padding:12px;">
+          <div style="font-size:0.8rem; color:var(--muted);">Preguntas con errores</div>
+          <div style="font-size:1.5rem; font-weight:800; color:var(--bad);">${mistakeEntries.length}</div>
+        </div>
+      `;
+
+      const mistakesEl = document.getElementById("mistakes-list");
+      if (!mistakeEntries.length) {
+        mistakesEl.innerHTML = `<p style="color:var(--muted); font-size:0.9rem;">No tienes errores registrados todavía. Cuando falles una pregunta en el simulador, aparecerá aquí automáticamente.</p>`;
+      } else {
+        const letters = ["A", "B", "C"];
+        mistakesEl.innerHTML = mistakeEntries.map(([qId, info]) => {
+          const qIdx = QUESTIONS.findIndex(x => x.id === Number(qId));
+          const q = QUESTIONS[qIdx];
+          if (!q) return "";
+          return `
+            <div style="border:1px solid #fecaca; background:#fff5f5; border-radius:10px; padding:12px; margin-bottom:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+                <span><span class="tag-cat">${q.category}</span> <strong>Pregunta #${q.id}</strong> · <span style="color:var(--bad); font-weight:700;">Fallada ${info.count}×</span></span>
+                <div style="display:flex; gap:6px;">
+                  <button class="chip" data-practice-one="${qIdx}">Practicar esta</button>
+                  <button class="chip" data-clear-one="${q.id}">✓ Ya la domino</button>
+                </div>
+              </div>
+              <div style="font-weight:700; margin-bottom:5px;">${q.question}</div>
+              <div style="font-size:0.86rem; color:var(--bad);">❌ Último fallo (${letters[info.lastChosen]}): ${q.options[info.lastChosen] || ""}</div>
+              <div style="font-size:0.86rem; color:var(--ok);">✅ Correcta (${letters[q.correct]}): ${q.options[q.correct]}</div>
+              <div style="font-size:0.84rem; color:var(--muted); margin-top:4px;"><strong>Trampa:</strong> ${q.trap}</div>
+            </div>
+          `;
+        }).join("");
+
+        mistakesEl.querySelectorAll("[data-practice-one]").forEach(btn => {
+          btn.onclick = () => {
+            const idx = Number(btn.dataset.practiceOne);
+            const q = QUESTIONS[idx];
+            state.catFilter = "Todos";
+            state.filteredIndices = [idx];
+            delete state.answers[q.id];
+            state.pos = 0;
+            state.runLabel = `Repaso Pregunta #${q.id}`;
+            state.sessionSaved = false;
+            saveProgress();
+            renderCatFilters();
+            updateHeaderStats();
+            renderQuestion();
+            switchTab("quiz");
+          };
+        });
+
+        mistakesEl.querySelectorAll("[data-clear-one]").forEach(btn => {
+          btn.onclick = () => {
+            delete state.mistakes[btn.dataset.clearOne];
+            safeSetJSON("imt_mistakes_v1", state.mistakes);
+            updateHeaderStats();
+            renderHistoryTab();
+          };
+        });
+      }
+
+      const historyEl = document.getElementById("history-list");
+      if (!state.history.length) {
+        historyEl.innerHTML = `<p style="color:var(--muted); font-size:0.9rem;">Aún no completaste ningún test. Al llegar al resumen final de una tanda, se registrará aquí automáticamente.</p>`;
+      } else {
+        historyEl.innerHTML = `
+          <table>
+            <thead>
+              <tr><th>Fecha y hora</th><th>Modalidad / Tema</th><th>Resultado</th><th>Estado IMT</th></tr>
+            </thead>
+            <tbody>
+              ${state.history.map(h => `
+                <tr>
+                  <td>${h.date}</td>
+                  <td>${h.label}</td>
+                  <td><strong>${h.correct} / ${h.total}</strong> (${h.pct}%)</td>
+                  <td>${h.passed ? '<span style="color:var(--ok); font-weight:700;">✅ Aprobado</span>' : '<span style="color:var(--bad); font-weight:700;">❌ Repasar</span>'}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        `;
+      }
+    }
+
+    document.getElementById("practice-mistakes-btn").addEventListener("click", () => {
+      const ids = Object.entries(state.mistakes)
+        .sort((a, b) => b[1].count - a[1].count)
+        .map(([id]) => QUESTIONS.findIndex(q => q.id === Number(id)))
+        .filter(idx => idx !== -1);
+      if (!ids.length) return;
+      state.catFilter = "Todos";
+      state.filteredIndices = ids;
+      ids.forEach(idx => delete state.answers[QUESTIONS[idx].id]);
+      state.pos = 0;
+      state.runLabel = `Mis errores (${ids.length})`;
+      state.sessionSaved = false;
+      saveProgress();
+      renderCatFilters();
+      updateHeaderStats();
+      renderQuestion();
+      switchTab("quiz");
+    });
+
+    document.getElementById("clear-mistakes-btn").addEventListener("click", () => {
+      state.mistakes = {};
+      safeSetJSON("imt_mistakes_v1", state.mistakes);
+      updateHeaderStats();
+      renderHistoryTab();
+    });
+
+    document.getElementById("clear-history-btn").addEventListener("click", () => {
+      state.history = [];
+      safeSetJSON("imt_history_v1", state.history);
+      updateHeaderStats();
+      renderHistoryTab();
+    });
+
+    // =========================================================================
+    // FLASHCARDS RENDERING
+    // =========================================================================
+    const vocabCats = ["Todos", ...new Set(VOCAB.map(v => v.cat))];
+    const vocabFiltersEl = document.getElementById("vocab-filters");
+
+    function renderVocabFilters() {
+      vocabFiltersEl.innerHTML = "";
+      vocabCats.forEach(cat => {
+        const b = document.createElement("button");
+        b.className = `chip ${state.vocabCat === cat ? "active" : ""}`;
+        b.textContent = cat;
+        b.onclick = () => {
+          state.vocabCat = cat;
+          renderVocabFilters();
+          renderFlashcards();
+        };
+        vocabFiltersEl.appendChild(b);
+      });
+    }
+
+    document.getElementById("vocab-search").addEventListener("input", (e) => {
+      state.vocabQuery = e.target.value.toLowerCase().trim();
+      renderFlashcards();
+    });
+
+    function renderFlashcards() {
+      const grid = document.getElementById("flash-grid");
+      const items = VOCAB.filter(v => {
+        const matchCat = state.vocabCat === "Todos" || v.cat === state.vocabCat;
+        const matchQ = !state.vocabQuery ||
+          v.pt.toLowerCase().includes(state.vocabQuery) ||
+          v.es.toLowerCase().includes(state.vocabQuery) ||
+          v.trap.toLowerCase().includes(state.vocabQuery);
+        return matchCat && matchQ;
+      });
+
+      grid.innerHTML = items.map(v => {
+        const isMastered = state.mastered.includes(v.pt);
+        return `
+          <div class="flash-card ${isMastered ? "mastered" : ""}" data-pt="${v.pt}">
+            <div>
+              <div class="flash-pt">${v.pt}</div>
+              <div class="flash-example">“${v.ex}”</div>
+              <div class="flash-back">
+                <div><strong>🇪🇸 Significado:</strong> ${v.es}</div>
+                <div style="margin-top:5px; color:var(--warn);"><strong>⚠️ Trampa:</strong> ${v.trap}</div>
+              </div>
+            </div>
+            <div class="flash-footer">
+              <span>${v.cat} · Clic para ver</span>
+              <button class="master-btn" data-master="${v.pt}">${isMastered ? "✓ Dominado" : "Marcar dominado"}</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".flash-card").forEach(card => {
+        card.addEventListener("click", (e) => {
+          if (e.target.dataset.master) {
+            e.stopPropagation();
+            const key = e.target.dataset.master;
+            if (state.mastered.includes(key)) {
+              state.mastered = state.mastered.filter(x => x !== key);
+            } else {
+              state.mastered.push(key);
+            }
+            safeSetJSON("imt_mastered", state.mastered);
+            updateHeaderStats();
+            renderFlashcards();
+            return;
+          }
+          card.classList.toggle("flipped");
+        });
+      });
+    }
+
+    // INIT
+    (function initApp() {
+      renderCatFilters();
+      renderQuestion();
+      renderVocabFilters();
+      renderFlashcards();
+      updateHeaderStats();
+      const warn = document.getElementById("js-warning");
+      if (warn) warn.style.display = "none";
+    })();
+  </script>
+</body>
+</html>
