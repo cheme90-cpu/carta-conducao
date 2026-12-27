@@ -511,6 +511,9 @@
         <span class="stat-badge" id="stat-score">Aciertos: 0 / 0</span>
         <span class="stat-badge" id="stat-runs">Tests: 0</span>
         <span class="stat-badge" id="stat-mastered">Términos dominados: 0</span>
+        <span class="stat-badge" id="cloud-status" style="display:none;">☁️ Local</span>
+        <button class="chip" id="google-login-btn" style="background:#242428; color:#c8cbd0; border-color:#465d76;">🔵 Entrar con Google</button>
+        <button class="chip" id="google-logout-btn" style="display:none;">Salir</button>
       </div>
     </div>
   </header>
@@ -1944,13 +1947,20 @@
       mastered: safeGetJSON("imt_mastered", []),
       history: safeGetJSON("imt_history_v1", []),
       mistakes: safeGetJSON("imt_mistakes_v1", {}), // { [qId]: { count, lastChosen, lastDate } }
+      updatedAt: Number(safeGetJSON("imt_updated_at", 0)) || 0,
       vocabCat: "Todos",
       vocabQuery: "",
       timerSeconds: 30 * 60,
       timerInterval: null
     };
 
-    function saveProgress() {
+    function markChanged() {
+      state.updatedAt = Date.now();
+      safeSetJSON("imt_updated_at", state.updatedAt);
+      if (window.__imtPushCloud) window.__imtPushCloud();
+    }
+
+    function saveProgress(skipCloud = false) {
       safeSetJSON("imt_progress_v1", {
         catFilter: state.catFilter,
         filteredIndices: state.filteredIndices,
@@ -1959,6 +1969,7 @@
         runLabel: state.runLabel,
         sessionSaved: state.sessionSaved
       });
+      if (!skipCloud) markChanged();
     }
 
     function recordMistake(qId, chosenIdx) {
@@ -1969,6 +1980,7 @@
         lastDate: new Date().toLocaleString()
       };
       safeSetJSON("imt_mistakes_v1", state.mistakes);
+      markChanged();
     }
 
     function recordTestRun(label, correct, total, pct, passed) {
@@ -1983,7 +1995,103 @@
       });
       if (state.history.length > 100) state.history = state.history.slice(0, 100);
       safeSetJSON("imt_history_v1", state.history);
+      markChanged();
     }
+
+    window.__imtGetCloudPayload = function () {
+      return {
+        progress: {
+          catFilter: state.catFilter,
+          filteredIndices: state.filteredIndices,
+          pos: state.pos,
+          answers: state.answers,
+          runLabel: state.runLabel,
+          sessionSaved: state.sessionSaved
+        },
+        mastered: state.mastered,
+        history: state.history,
+        mistakes: state.mistakes,
+        updatedAt: state.updatedAt || Date.now()
+      };
+    };
+
+    window.__imtApplyCloudPayload = function (cloud, isRealtimeUpdate = false) {
+      if (!cloud || typeof cloud !== "object") return false;
+      const cloudTs = Number(cloud.updatedAt) || 0;
+      let needsPushBack = false;
+
+      if (isRealtimeUpdate && cloudTs > state.updatedAt) {
+        if (Array.isArray(cloud.mastered)) {
+          state.mastered = cloud.mastered.slice(0, 100);
+          safeSetJSON("imt_mastered", state.mastered);
+        }
+        if (Array.isArray(cloud.history)) {
+          state.history = cloud.history.slice(0, 100);
+          safeSetJSON("imt_history_v1", state.history);
+        }
+        if (cloud.mistakes && typeof cloud.mistakes === "object") {
+          state.mistakes = cloud.mistakes;
+          safeSetJSON("imt_mistakes_v1", state.mistakes);
+        }
+      } else {
+        if (Array.isArray(cloud.mastered)) {
+          const mergedMastered = Array.from(new Set([...cloud.mastered, ...state.mastered])).slice(0, 100);
+          if (mergedMastered.length > cloud.mastered.length) needsPushBack = true;
+          state.mastered = mergedMastered;
+          safeSetJSON("imt_mastered", state.mastered);
+        }
+
+        if (Array.isArray(cloud.history)) {
+          const map = new Map();
+          [...cloud.history, ...state.history].forEach(item => {
+            if (item && item.id !== undefined) map.set(item.id, item);
+          });
+          const mergedHist = Array.from(map.values()).sort((a, b) => Number(b.id) - Number(a.id)).slice(0, 100);
+          if (mergedHist.length > cloud.history.length) needsPushBack = true;
+          state.history = mergedHist;
+          safeSetJSON("imt_history_v1", state.history);
+        }
+
+        if (cloud.mistakes && typeof cloud.mistakes === "object") {
+          const mergedMistakes = { ...cloud.mistakes };
+          Object.entries(state.mistakes).forEach(([k, v]) => {
+            if (!mergedMistakes[k] || (v.count || 0) > (mergedMistakes[k].count || 0)) {
+              mergedMistakes[k] = v;
+              needsPushBack = true;
+            }
+          });
+          state.mistakes = mergedMistakes;
+          safeSetJSON("imt_mistakes_v1", state.mistakes);
+        }
+      }
+
+      // Progress: take cloud if newer or local has no answers yet
+      const localEmpty = Object.keys(state.answers).length === 0 && state.pos === 0;
+      if (cloud.progress && (isRealtimeUpdate || cloudTs > state.updatedAt || localEmpty)) {
+        const p = cloud.progress;
+        if (typeof p.catFilter === "string") state.catFilter = p.catFilter;
+        if (validIndices(p.filteredIndices)) state.filteredIndices = p.filteredIndices;
+        if (Number.isInteger(p.pos)) state.pos = Math.max(0, Math.min(p.pos, state.filteredIndices.length));
+        if (p.answers && typeof p.answers === "object") state.answers = p.answers;
+        if (typeof p.runLabel === "string") state.runLabel = p.runLabel;
+        state.sessionSaved = Boolean(p.sessionSaved);
+        saveProgress(true);
+      } else if (state.updatedAt > cloudTs) {
+        needsPushBack = true;
+      }
+
+      state.updatedAt = Math.max(state.updatedAt, cloudTs);
+      safeSetJSON("imt_updated_at", state.updatedAt);
+
+      renderCatFilters();
+      renderQuestion();
+      renderFlashcards();
+      updateHeaderStats();
+      if (document.getElementById("tab-history").classList.contains("active")) {
+        renderHistoryTab();
+      }
+      return needsPushBack;
+    };
 
     function formatTime(sec) {
       const m = String(Math.floor(sec / 60)).padStart(2, "0");
@@ -2385,6 +2493,7 @@
           btn.onclick = () => {
             delete state.mistakes[btn.dataset.clearOne];
             safeSetJSON("imt_mistakes_v1", state.mistakes);
+            markChanged();
             updateHeaderStats();
             renderHistoryTab();
           };
@@ -2437,6 +2546,7 @@
     document.getElementById("clear-mistakes-btn").addEventListener("click", () => {
       state.mistakes = {};
       safeSetJSON("imt_mistakes_v1", state.mistakes);
+      markChanged();
       updateHeaderStats();
       renderHistoryTab();
     });
@@ -2444,6 +2554,7 @@
     document.getElementById("clear-history-btn").addEventListener("click", () => {
       state.history = [];
       safeSetJSON("imt_history_v1", state.history);
+      markChanged();
       updateHeaderStats();
       renderHistoryTab();
     });
@@ -2516,6 +2627,7 @@
               state.mastered.push(key);
             }
             safeSetJSON("imt_mastered", state.mastered);
+            markChanged();
             updateHeaderStats();
             renderFlashcards();
             return;
@@ -2535,6 +2647,124 @@
       const warn = document.getElementById("js-warning");
       if (warn) warn.style.display = "none";
     })();
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBeHpD2iQDx-oA0Nrtkqgtifkm8dzfiiLo",
+      authDomain: "quero-a-carta-de-conducao.firebaseapp.com",
+      projectId: "quero-a-carta-de-conducao",
+      storageBucket: "quero-a-carta-de-conducao.firebasestorage.app",
+      messagingSenderId: "104065507470",
+      appId: "1:104065507470:web:7a1a4fb9f5be830d2be9df"
+    };
+
+    const loginBtn = document.getElementById("google-login-btn");
+    const logoutBtn = document.getElementById("google-logout-btn");
+    const statusBadge = document.getElementById("cloud-status");
+
+    function setCloudBadge(text, show = true) {
+      if (!statusBadge) return;
+      statusBadge.style.display = show ? "inline-block" : "none";
+      statusBadge.textContent = text;
+    }
+
+    if (location.protocol === "file:") {
+      if (loginBtn) {
+        loginBtn.title = "Abre la versión online (https://cheme90-cpu.github.io/carta-conducao/) para iniciar sesión con Google";
+        loginBtn.onclick = () => alert("Para sincronizar con Google abre la versión online (https://cheme90-cpu.github.io/carta-conducao/). En archivo local el progreso se guarda en este navegador.");
+      }
+    } else {
+      try {
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const provider = new GoogleAuthProvider();
+
+        let currentUser = null;
+        let unsubDoc = null;
+        let pushTimer = null;
+
+        async function pushToCloud() {
+          if (!currentUser || !window.__imtGetCloudPayload) return;
+          try {
+            setCloudBadge("☁️ Guardando...");
+            await setDoc(doc(db, "users", currentUser.uid), window.__imtGetCloudPayload());
+            setCloudBadge(`☁️ ${currentUser.email ? currentUser.email.split("@")[0] : "Sincronizado"}`);
+          } catch (err) {
+            console.error("Firestore write error:", err);
+            setCloudBadge("⚠️ Error al guardar (revisa Reglas)");
+          }
+        }
+
+        window.__imtPushCloud = () => {
+          if (!currentUser) return;
+          clearTimeout(pushTimer);
+          pushTimer = setTimeout(pushToCloud, 350);
+        };
+
+        getRedirectResult(auth).catch(() => {});
+
+        loginBtn.addEventListener("click", async () => {
+          try {
+            await signInWithPopup(auth, provider);
+          } catch (err) {
+            if (err && (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment")) {
+              await signInWithRedirect(auth, provider);
+            } else {
+              console.error("Auth error:", err);
+              alert("No se pudo iniciar sesión con Google: " + (err.message || err.code) + "\n\nVerifica que Google Sign-In esté activado y que 'cheme90-cpu.github.io' esté en Dominios autorizados de Firebase Authentication.");
+            }
+          }
+        });
+
+        logoutBtn.addEventListener("click", async () => {
+          await signOut(auth);
+        });
+
+        onAuthStateChanged(auth, async (user) => {
+          if (unsubDoc) { unsubDoc(); unsubDoc = null; }
+          currentUser = user;
+
+          if (!user) {
+            loginBtn.style.display = "inline-block";
+            logoutBtn.style.display = "none";
+            setCloudBadge("☁️ Sin cuenta", false);
+            return;
+          }
+
+          loginBtn.style.display = "none";
+          logoutBtn.style.display = "inline-block";
+          setCloudBadge("☁️ Sincronizando...");
+
+          const userRef = doc(db, "users", user.uid);
+          try {
+            const snap = await getDoc(userRef);
+            if (snap.exists()) {
+              const needsPush = window.__imtApplyCloudPayload(snap.data(), false);
+              if (needsPush) await pushToCloud();
+            } else {
+              await pushToCloud();
+            }
+            setCloudBadge(`☁️ ${user.email ? user.email.split("@")[0] : "Sincronizado"}`);
+
+            unsubDoc = onSnapshot(userRef, (docSnap) => {
+              if (!docSnap.exists() || docSnap.metadata.hasPendingWrites) return;
+              window.__imtApplyCloudPayload(docSnap.data(), true);
+            });
+          } catch (err) {
+            console.error("Firestore sync error:", err);
+            setCloudBadge("⚠️ Falta activar Firestore/Reglas");
+          }
+        });
+      } catch (e) {
+        console.error("Firebase init failed:", e);
+      }
+    }
   </script>
 </body>
 </html>
